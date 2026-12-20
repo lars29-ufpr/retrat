@@ -85,6 +85,11 @@
   <p>Disc de Poincaré — clica per afegir òrbites</p>
 
   <div class="controls">
+    <select id="presetSelect" aria-label="Exemples" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:8px 10px;">
+      <option value="focus">Focus esmorteït</option>
+      <option value="saddle">Sella lineal</option>
+      <option value="vdp">Van der Pol</option>
+    </select>
     <label class="field">x' = <input id="pInput" type="text" value="y" /></label>
     <label class="field">y' = <input id="qInput" type="text" value="-x - 0.2*y" /></label>
     <select id="modeSelect" title="Mode d'integració" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:8px 10px;">
@@ -122,6 +127,12 @@
     let field = (x, y) => ({ dx: y, dy: -x - 0.2 * y });
     const modeSelect = document.getElementById('modeSelect');
     const langSelect = document.getElementById('langSelect');
+    const presetSelect = document.getElementById('presetSelect');
+    const presets = {
+      focus:  { p: 'y', q: '-x - 0.2*y', ca: 'Focus esmorteït', pt: 'Foco amortecido' },
+      saddle: { p: 'x', q: '-y',          ca: 'Sella lineal',    pt: 'Sela linear' },
+      vdp:    { p: 'y', q: '(1 - x*x)*y - x', ca: 'Van der Pol',  pt: 'Van der Pol' }
+    };
     const subtitleEl = document.querySelector('p');
     const i18n = {
       ca: {
@@ -150,7 +161,22 @@
         modeSelect.options[0].text = t.compact;
         modeSelect.options[1].text = t.raw;
       }
+      if (presetSelect) {
+        const lang = langSelect?.value === 'pt' ? 'pt' : 'ca';
+        for (const opt of presetSelect.options) {
+          if (presets[opt.value]) opt.text = presets[opt.value][lang];
+        }
+      }
     }
+    presetSelect?.addEventListener('change', () => {
+      const pr = presets[presetSelect.value];
+      if (!pr) return;
+      pInput.value = pr.p;
+      qInput.value = pr.q;
+      if (!compileField()) return;
+      if (seeds.length === 0) seeds.push([0.6, 0], [1.2, 0], [2.0, 0], [-0.8, 0.4]);
+      render();
+    });
     langSelect?.addEventListener('change', applyLang);
     applyLang();
 
