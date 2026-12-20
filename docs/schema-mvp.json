@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RetratPhaseAnalysisMVP",
+  "type": "object",
+  "required": ["system", "finite_singularities", "infinite_singularities", "meta"],
+  "properties": {
+    "system": { "type": "object" },
+    "finite_singularities": { "type": "array" },
+    "infinite_singularities": { "type": "array" },
+    "weak_focus": { "type": "array" },
+    "meta": { "type": "object" }
+  }
+}
