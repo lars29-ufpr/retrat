@@ -75,7 +75,13 @@
   </style>
 </head>
 <body>
-  <h1>RETRAT</h1>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <h1>RETRAT</h1>
+    <select id="langSelect" aria-label="Idioma" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:4px 8px;">
+      <option value="ca">ca</option>
+      <option value="pt">pt-br</option>
+    </select>
+  </div>
   <p>Disc de Poincaré — clica per afegir òrbites</p>
 
   <div class="controls">
@@ -115,6 +121,38 @@
 
     let field = (x, y) => ({ dx: y, dy: -x - 0.2 * y });
     const modeSelect = document.getElementById('modeSelect');
+    const langSelect = document.getElementById('langSelect');
+    const subtitleEl = document.querySelector('p');
+    const i18n = {
+      ca: {
+        sub: 'Disc de Poincaré — clica per afegir òrbites',
+        draw: 'Dibuixar',
+        clear: 'Netejar',
+        compact: 'Poincaré (suau)',
+        raw: 'Pla (x, y)',
+        ok: 'Camp actualitzat.'
+      },
+      pt: {
+        sub: 'Disco de Poincaré — clique para adicionar órbitas',
+        draw: 'Desenhar',
+        clear: 'Limpar',
+        compact: 'Poincaré (suave)',
+        raw: 'Plano (x, y)',
+        ok: 'Campo atualizado.'
+      }
+    };
+    function applyLang() {
+      const t = i18n[langSelect?.value || 'ca'] || i18n.ca;
+      if (subtitleEl) subtitleEl.textContent = t.sub;
+      drawBtn.textContent = t.draw;
+      clearBtn.textContent = t.clear;
+      if (modeSelect && modeSelect.options.length >= 2) {
+        modeSelect.options[0].text = t.compact;
+        modeSelect.options[1].text = t.raw;
+      }
+    }
+    langSelect?.addEventListener('change', applyLang);
+    applyLang();
 
     function compileField() {
       const pExpr = pInput.value.trim().replace(/\^/g, '**');
@@ -211,6 +249,11 @@
         drawOrbit(x0, y0, 1, '#1d4ed8');
         drawOrbit(x0, y0, -1, '#dc2626');
       }
+      // Marcador discreto da origem (0, 0)
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
 
       ctx.strokeStyle = '#0f172a';
