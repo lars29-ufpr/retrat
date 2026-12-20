@@ -236,6 +236,87 @@
       };
     }
 
+    function jacobian(x, y) {
+      const eps = 1e-4;
+      const f0 = field(x, y);
+      const fx = field(x + eps, y);
+      const fy = field(x, y + eps);
+      return [
+        [(fx.dx - f0.dx) / eps, (fy.dx - f0.dx) / eps],
+        [(fx.dy - f0.dy) / eps, (fy.dy - f0.dy) / eps]
+      ];
+    }
+
+    function classifyPoint(x, y) {
+      const [[a, b], [c, d]] = jacobian(x, y);
+      const det = a * d - b * c;
+      const tr = a + d;
+      if (!Number.isFinite(det) || !Number.isFinite(tr)) return 'unknown';
+      if (Math.abs(det) < 1e-4) return 'degenerate';
+      if (det < 0) return 'saddle';
+      const disc = tr * tr - 4 * det;
+      if (disc < 0) return Math.abs(tr) < 1e-3 ? 'center' : 'focus';
+      return 'node';
+    }
+
+    function newtonZero(x0, y0) {
+      let x = x0, y = y0;
+      for (let i = 0; i < 12; i++) {
+        const f = field(x, y);
+        const norm = Math.hypot(f.dx, f.dy);
+        if (norm < 1e-7) return { x, y };
+        const [[a, b], [c, d]] = jacobian(x, y);
+        const det = a * d - b * c;
+        if (Math.abs(det) < 1e-9) return null;
+        const dx = (d * f.dx - b * f.dy) / det;
+        const dy = (-c * f.dx + a * f.dy) / det;
+        x -= dx; y -= dy;
+        if (Math.hypot(dx, dy) < 1e-8) break;
+      }
+      const f = field(x, y);
+      return Math.hypot(f.dx, f.dy) < 1e-5 ? { x, y } : null;
+    }
+
+    function findSingularities() {
+      const found = [];
+      const guesses = [[0, 0]];
+      for (let gx = -3; gx <= 3; gx += 1.5) {
+        for (let gy = -3; gy <= 3; gy += 1.5) guesses.push([gx, gy]);
+      }
+      for (const [gx, gy] of guesses) {
+        const pt = newtonZero(gx, gy);
+        if (!pt || Math.hypot(pt.x, pt.y) > 8) continue;
+        if (found.some(q => Math.hypot(q.x - pt.x, q.y - pt.y) < 0.08)) continue;
+        found.push({ ...pt, kind: classifyPoint(pt.x, pt.y) });
+      }
+      return found;
+    }
+
+    function drawSingularities() {
+      const pts = findSingularities();
+      for (const pt of pts) {
+        const { X, Y } = toPoincare(pt.x, pt.y);
+        if (X * X + Y * Y >= 0.99) continue;
+        const { px, py } = toCanvas(X, Y);
+        ctx.save();
+        if (pt.kind === 'saddle') {
+          ctx.strokeStyle = '#b91c1c';
+          ctx.lineWidth = 2;
+          const s = 5.5;
+          ctx.beginPath();
+          ctx.moveTo(px - s, py - s); ctx.lineTo(px + s, py + s);
+          ctx.moveTo(px - s, py + s); ctx.lineTo(px + s, py - s);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = pt.kind === 'degenerate' ? '#d97706' : '#0f172a';
+          ctx.beginPath();
+          ctx.arc(px, py, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
     function drawOrbit(x0, y0, dir, color) {
       let x = x0, y = y0;
       const h = dir * 0.03;
@@ -275,6 +356,7 @@
         drawOrbit(x0, y0, 1, '#1d4ed8');
         drawOrbit(x0, y0, -1, '#dc2626');
       }
+      drawSingularities();
       // Marcador discreto da origem (0, 0)
       ctx.fillStyle = '#0f172a';
       ctx.beginPath();
