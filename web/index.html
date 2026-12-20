@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Retrat — Estudi de retrats de fase</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      gap: 12px;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+    h1 { margin: 0; font-size: 2rem; letter-spacing: 2px; }
+    p { margin: 0; color: #94a3b8; font-size: 0.95rem; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      max-width: 520px;
+    }
+    .field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #1e293b;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      font-size: 0.9rem;
+    }
+    input {
+      background: transparent;
+      border: none;
+      color: #f8fafc;
+      width: 140px;
+      font-family: monospace;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    #errorMsg {
+      color: #f87171;
+      font-size: 0.85rem;
+      min-height: 1.1em;
+    }
+    canvas {
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      cursor: crosshair;
+    }
+    .actions { display: flex; gap: 8px; }
+    button {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    button:hover { background: #334155; }
+    button.primary { background: #2563eb; border-color: #1d4ed8; }
+    button.primary:hover { background: #1d4ed8; }
+  </style>
+</head>
+<body>
+  <h1>RETRAT</h1>
+  <p>Disc de Poincaré — clica per afegir òrbites</p>
+
+  <div class="controls">
+    <label class="field">x' = <input id="pInput" type="text" value="y" /></label>
+    <label class="field">y' = <input id="qInput" type="text" value="-x - 0.2*y" /></label>
+    <button id="drawBtn" class="primary" type="button">Dibuixar</button>
+  </div>
+  <div id="errorMsg"></div>
+
+  <canvas id="poincare" width="460" height="460"></canvas>
+
+  <div class="actions">
+    <button id="clearBtn" type="button">Netejar</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('poincare');
+    const ctx = canvas.getContext('2d');
+    const pInput = document.getElementById('pInput');
+    const qInput = document.getElementById('qInput');
+    const drawBtn = document.getElementById('drawBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const errorMsg = document.getElementById('errorMsg');
+
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+    const R = 190;
+
+    const seeds = [
+      [0.6, 0], [1.2, 0], [2.0, 0], [3.2, 0],
+      [-0.8, 0.4], [0.4, -1.5], [-2.5, -1.0]
+    ];
+
+    let field = (x, y) => ({ dx: y, dy: -x - 0.2 * y });
+
+    function compileField() {
+      const pExpr = pInput.value.trim().replace(/\^/g, '**');
+      const qExpr = qInput.value.trim().replace(/\^/g, '**');
+      try {
+        const fnP = new Function('x', 'y', `return (${pExpr});`);
+        const fnQ = new Function('x', 'y', `return (${qExpr});`);
+        // Teste rápido para validar sintaxe
+        const testP = fnP(0.1, 0.2);
+        const testQ = fnQ(0.1, 0.2);
+        if (typeof testP !== 'number' || typeof testQ !== 'number') {
+          throw new Error('Expressió invàlida');
+        }
+        field = (x, y) => ({ dx: fnP(x, y), dy: fnQ(x, y) });
+        errorMsg.style.color = '#4ade80'; errorMsg.textContent = 'Camp actualitzat.';
+        return true;
+      } catch (err) {
+        errorMsg.style.color = '#f87171'; errorMsg.textContent = 'Error en la fórmula. Usa * per multiplicar (ex: -x - 0.2*y).';
+        return false;
+      }
+    }
+
+    function toPoincare(x, y) {
+      const denom = Math.sqrt(1 + x * x + y * y);
+      return { X: x / denom, Y: y / denom };
+    }
+
+    function fromPoincare(X, Y) {
+      const r2 = X * X + Y * Y;
+      if (r2 >= 0.999) return null;
+      const scale = 1 / Math.sqrt(1 - r2);
+      return { x: X * scale, y: Y * scale };
+    }
+
+    function toCanvas(X, Y) {
+      return { px: cx + X * R, py: cy - Y * R };
+    }
+
+    function rk4Step(x, y, h) {
+      const k1 = field(x, y);
+      const k2 = field(x + 0.5 * h * k1.dx, y + 0.5 * h * k1.dy);
+      const k3 = field(x + 0.5 * h * k2.dx, y + 0.5 * h * k2.dy);
+      const k4 = field(x + h * k3.dx, y + h * k3.dy);
+      return {
+        x: x + (h / 6) * (k1.dx + 2 * k2.dx + 2 * k3.dx + k4.dx),
+        y: y + (h / 6) * (k1.dy + 2 * k2.dy + 2 * k3.dy + k4.dy)
+      };
+    }
+
+    function drawOrbit(x0, y0, dir, color) {
+      let x = x0, y = y0;
+      const h = dir * 0.03;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      let started = false;
+
+      for (let i = 0; i < 400; i++) {
+        const { X, Y } = toPoincare(x, y);
+        if (!Number.isFinite(X) || !Number.isFinite(Y) || X * X + Y * Y > 0.999 || Math.hypot(x, y) > 25) break;
+        const { px, py } = toCanvas(X, Y);
+        if (!started) { ctx.moveTo(px, py); started = true; }
+        else ctx.lineTo(px, py);
+        const next = rk4Step(x, y, h);
+        x = next.x; y = next.y;
+      }
+      ctx.stroke();
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.clip();
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy);
+      ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R);
+      ctx.stroke();
+
+      for (const [x0, y0] of seeds) {
+        drawOrbit(x0, y0, 1, '#1d4ed8');
+        drawOrbit(x0, y0, -1, '#dc2626');
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    drawBtn.addEventListener('click', () => {
+      if (compileField()) render();
+    });
+
+    canvas.addEventListener('click', (ev) => {
+      const rect = canvas.getBoundingClientRect();
+      const X = ((ev.clientX - rect.left) - cx) / R;
+      const Y = (cy - (ev.clientY - rect.top)) / R;
+      const pt = fromPoincare(X, Y);
+      if (!pt) return;
+      seeds.push([pt.x, pt.y]);
+      render();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      seeds.length = 0;
+      render();
+    });
+
+    [pInput, qInput].forEach((el) => {
+      el.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') drawBtn.click();
+      });
+    });
+
+    compileField();
+    render();
+  </script>
+</body>
+</html>
