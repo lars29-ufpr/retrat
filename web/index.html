@@ -149,19 +149,31 @@
       'pt-br': { sub: 'Disco de Poincaré — clique para adicionar órbitas', draw: 'Desenhar', clear: 'Limpar',  compact: 'Poincaré (suave)', raw: 'Plano (x, y)',  presetLang: 'pt', ok: 'Campo atualizado.' },
       es:      { sub: 'Disco de Poincaré — haz clic para añadir órbitas', draw: 'Dibujar',  clear: 'Limpiar', compact: 'Poincaré (suave)', raw: 'Plano (x, y)',  presetLang: 'es', ok: 'Campo actualizado.' },
       en:      { sub: 'Poincaré disk — click to add orbits',              draw: 'Draw',     clear: 'Clear',   compact: 'Poincaré (smooth)',raw: 'Plane (x, y)',  presetLang: 'en', ok: 'Field updated.' },
-      fr:      { sub: 'Disque de Poincaré — cliquez pour ajouter des orbites', draw: 'Tracer', clear: 'Effacer', compact: 'Poincaré (lissé)', raw: 'Plan (x, y)', presetLang: 'en', ok: 'Champ mis à jour.' },
-      de:      { sub: 'Poincaré-Kreis — klicken für Orbits',              draw: 'Zeichnen', clear: 'Leeren',  compact: 'Poincaré (glatt)', raw: 'Ebene (x, y)',  presetLang: 'en', ok: 'Feld aktualisiert.' },
-      it:      { sub: 'Disco di Poincaré — clicca per aggiungere orbite', draw: 'Disegna',  clear: 'Pulisci', compact: 'Poincaré (liscio)',raw: 'Piano (x, y)',  presetLang: 'en', ok: 'Campo aggiornato.' },
-      ru:      { sub: 'Диск Пуанкаре — нажмите для орбит',                draw: 'Рисовать', clear: 'Очистить',compact: 'Пуанкаре (плавно)',raw: 'Плоскость (x,y)',presetLang: 'en', ok: 'Поле обновлено.' },
-      bg:      { sub: 'Диск на Поанкаре — клик за орбити',               draw: 'Чертай',   clear: 'Изчисти', compact: 'Поанкаре (плавно)',raw: 'Равнина (x,y)', presetLang: 'en', ok: 'Полето е актуализирано.' },
-      uk:      { sub: 'Диск Пуанкаре — натисніть для орбіт',              draw: 'Малювати', clear: 'Очистити',compact: 'Пуанкаре (плавно)',raw: 'Площина (x,y)', presetLang: 'en', ok: 'Поле оновлено.' },
-      ja:      { sub: 'ポアンカレ円板 — クリックで軌道を追加',            draw: '描画',     clear: '消去',    compact: 'ポアンカレ（平滑）',raw: '平面 (x, y)',  presetLang: 'en', ok: 'ベクトル場を更新しました。' },
-      'zh-Hans':{ sub: '庞加莱圆盘 — 点击添加轨道',                      draw: '绘制',     clear: '清除',    compact: '庞加莱（平滑）', raw: '平面 (x, y)',  presetLang: 'en', ok: '向量场已更新。' }
+      fr:      { sub: 'Disque de Poincaré — cliquez pour ajouter des orbites', draw: 'Tracer', clear: 'Effacer', compact: 'Poincaré (lissé)', raw: 'Plan (x, y)', presetLang: 'fr', ok: 'Champ mis à jour.' },
+      de:      { sub: 'Poincaré-Kreis — klicken für Orbits',              draw: 'Zeichnen', clear: 'Leeren',  compact: 'Poincaré (glatt)', raw: 'Ebene (x, y)',  presetLang: 'de', ok: 'Feld aktualisiert.' },
+      it:      { sub: 'Disco di Poincaré — clicca per aggiungere orbite', draw: 'Disegna',  clear: 'Pulisci', compact: 'Poincaré (liscio)',raw: 'Piano (x, y)',  presetLang: 'it', ok: 'Campo aggiornato.' },
+      ru:      { sub: 'Диск Пуанкаре — нажмите для орбит',                draw: 'Рисовать', clear: 'Очистить',compact: 'Пуанкаре (плавно)',raw: 'Плоскость (x,y)',presetLang: 'ru', ok: 'Поле обновлено.' },
+      bg:      { sub: 'Диск на Поанкаре — клик за орбити',               draw: 'Чертай',   clear: 'Изчисти', compact: 'Поанкаре (плавно)',raw: 'Равнина (x,y)', presetLang: 'bg', ok: 'Полето е актуализирано.' },
+      uk:      { sub: 'Диск Пуанкаре — натисніть для орбіт',              draw: 'Малювати', clear: 'Очистити',compact: 'Пуанкаре (плавно)',raw: 'Площина (x,y)', presetLang: 'uk', ok: 'Поле оновлено.' },
+      ja:      { sub: 'ポアンカレ円板 — クリックで軌道を追加',            draw: '描画',     clear: '消去',    compact: 'ポアンカレ（平滑）',raw: '平面 (x, y)',  presetLang: 'ja', ok: 'ベクトル場を更新しました。' },
+      'zh-Hans':{ sub: '庞加莱圆盘 — 点击添加轨道',                      draw: '绘制',     clear: '清除',    compact: '庞加莱（平滑）', raw: '平面 (x, y)',  presetLang: 'zh-Hans', ok: '向量场已更新。' }
     };
     const presetLabels = {
-      focus:  { ca: 'Focus esmorteït', pt: 'Foco amortecido', es: 'Foco amortiguado', en: 'Damped focus',  ru: 'Затухающий фокус' },
-      saddle: { ca: 'Sella lineal',    pt: 'Sela linear',     es: 'Silla lineal',     en: 'Linear saddle', ru: 'Линейное седло' },
-      vdp:    { ca: 'Van der Pol',     pt: 'Van der Pol',     es: 'Van der Pol',      en: 'Van der Pol',   ru: 'Ван дер Поль' }
+      focus: {
+        ca: 'Focus esmorteït', pt: 'Foco amortecido', es: 'Foco amortiguado', en: 'Damped focus',
+        fr: 'Foyer amorti', de: 'Gedämpfter Fokus', it: 'Fuoco smorzato', ru: 'Затухающий фокус',
+        bg: 'Затихващ фокус', uk: 'Затухаючий фокус', ja: '減衰焦点', 'zh-Hans': '阻尼焦点'
+      },
+      saddle: {
+        ca: 'Sella lineal', pt: 'Sela linear', es: 'Silla lineal', en: 'Linear saddle',
+        fr: 'Col linéaire', de: 'Linearer Sattel', it: 'Sella lineare', ru: 'Линейное седло',
+        bg: 'Линейно седло', uk: 'Лінійне сідло', ja: '線形鞍点', 'zh-Hans': '线性鞍点'
+      },
+      vdp: {
+        ca: 'Van der Pol', pt: 'Van der Pol', es: 'Van der Pol', en: 'Van der Pol',
+        fr: 'Van der Pol', de: 'Van der Pol', it: 'Van der Pol', ru: 'Ван дер Поль',
+        bg: 'Ван дер Пол', uk: 'Ван дер Поль', ja: 'ファン・デル・ポール', 'zh-Hans': '范德波尔'
+      }
     };
     function applyLang() {
       const code = langSelect?.value || 'ca';
