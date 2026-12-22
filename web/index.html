@@ -167,6 +167,7 @@
       const code = langSelect?.value || 'ca';
       const t = i18n[code] || i18n.en;
       if (subtitleEl) subtitleEl.textContent = t.sub;
+      if (errorMsg && errorMsg.style.color === 'rgb(74, 222, 128)') errorMsg.textContent = t.ok;
       drawBtn.textContent = t.draw;
       clearBtn.textContent = t.clear;
       if (modeSelect && modeSelect.options.length >= 2) {
