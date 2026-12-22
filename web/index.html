@@ -79,7 +79,17 @@
     <h1>RETRAT</h1>
     <select id="langSelect" aria-label="Idioma" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:4px 8px;">
       <option value="ca">ca</option>
-      <option value="pt">pt-br</option>
+      <option value="pt-br">pt-br</option>
+      <option value="es">es</option>
+      <option value="en">en</option>
+      <option value="fr">fr</option>
+      <option value="de">de</option>
+      <option value="it">it</option>
+      <option value="ru">ru</option>
+      <option value="bg">bg</option>
+      <option value="uk">uk</option>
+      <option value="ja">ja</option>
+      <option value="zh-Hans">zh-Hans</option>
     </select>
   </div>
   <p>Disc de Poincaré — clica per afegir òrbites</p>
@@ -135,25 +145,26 @@
     };
     const subtitleEl = document.querySelector('p');
     const i18n = {
-      ca: {
-        sub: 'Disc de Poincaré — clica per afegir òrbites',
-        draw: 'Dibuixar',
-        clear: 'Netejar',
-        compact: 'Poincaré (suau)',
-        raw: 'Pla (x, y)',
-        ok: 'Camp actualitzat.'
-      },
-      pt: {
-        sub: 'Disco de Poincaré — clique para adicionar órbitas',
-        draw: 'Desenhar',
-        clear: 'Limpar',
-        compact: 'Poincaré (suave)',
-        raw: 'Plano (x, y)',
-        ok: 'Campo atualizado.'
-      }
+      ca:      { sub: 'Disc de Poincaré — clica per afegir òrbites', draw: 'Dibuixar', clear: 'Netejar', compact: 'Poincaré (suau)',  raw: 'Pla (x, y)',    presetLang: 'ca', ok: 'Camp actualitzat.' },
+      'pt-br': { sub: 'Disco de Poincaré — clique para adicionar órbitas', draw: 'Desenhar', clear: 'Limpar',  compact: 'Poincaré (suave)', raw: 'Plano (x, y)',  presetLang: 'pt', ok: 'Campo atualizado.' },
+      es:      { sub: 'Disco de Poincaré — haz clic para añadir órbitas', draw: 'Dibujar',  clear: 'Limpiar', compact: 'Poincaré (suave)', raw: 'Plano (x, y)',  presetLang: 'es', ok: 'Campo actualizado.' },
+      en:      { sub: 'Poincaré disk — click to add orbits',              draw: 'Draw',     clear: 'Clear',   compact: 'Poincaré (smooth)',raw: 'Plane (x, y)',  presetLang: 'en', ok: 'Field updated.' },
+      fr:      { sub: 'Disque de Poincaré — cliquez pour ajouter des orbites', draw: 'Tracer', clear: 'Effacer', compact: 'Poincaré (lissé)', raw: 'Plan (x, y)', presetLang: 'en', ok: 'Champ mis à jour.' },
+      de:      { sub: 'Poincaré-Kreis — klicken für Orbits',              draw: 'Zeichnen', clear: 'Leeren',  compact: 'Poincaré (glatt)', raw: 'Ebene (x, y)',  presetLang: 'en', ok: 'Feld aktualisiert.' },
+      it:      { sub: 'Disco di Poincaré — clicca per aggiungere orbite', draw: 'Disegna',  clear: 'Pulisci', compact: 'Poincaré (liscio)',raw: 'Piano (x, y)',  presetLang: 'en', ok: 'Campo aggiornato.' },
+      ru:      { sub: 'Диск Пуанкаре — нажмите для орбит',                draw: 'Рисовать', clear: 'Очистить',compact: 'Пуанкаре (плавно)',raw: 'Плоскость (x,y)',presetLang: 'en', ok: 'Поле обновлено.' },
+      bg:      { sub: 'Диск на Поанкаре — клик за орбити',               draw: 'Чертай',   clear: 'Изчисти', compact: 'Поанкаре (плавно)',raw: 'Равнина (x,y)', presetLang: 'en', ok: 'Полето е актуализирано.' },
+      uk:      { sub: 'Диск Пуанкаре — натисніть для орбіт',              draw: 'Малювати', clear: 'Очистити',compact: 'Пуанкаре (плавно)',raw: 'Площина (x,y)', presetLang: 'en', ok: 'Поле оновлено.' },
+      ja:      { sub: 'ポアンカレ円板 — クリックで軌道を追加',            draw: '描画',     clear: '消去',    compact: 'ポアンカレ（平滑）',raw: '平面 (x, y)',  presetLang: 'en', ok: 'ベクトル場を更新しました。' },
+      'zh-Hans':{ sub: '庞加莱圆盘 — 点击添加轨道',                      draw: '绘制',     clear: '清除',    compact: '庞加莱（平滑）', raw: '平面 (x, y)',  presetLang: 'en', ok: '向量场已更新。' }
+    };9;6u    const presetLabels = {
+      focus:  { ca: 'Focus esmorteït', pt: 'Foco amortecido', es: 'Foco amortiguado', en: 'Damped focus' },
+      saddle: { ca: 'Sella lineal',    pt: 'Sela linear',     es: 'Silla lineal',     en: 'Linear saddle' },
+      vdp:    { ca: 'Van der Pol',     pt: 'Van der Pol',     es: 'Van der Pol',      en: 'Van der Pol' }
     };
     function applyLang() {
-      const t = i18n[langSelect?.value || 'ca'] || i18n.ca;
+      const code = langSelect?.value || 'ca';
+      const t = i18n[code] || i18n.en;
       if (subtitleEl) subtitleEl.textContent = t.sub;
       drawBtn.textContent = t.draw;
       clearBtn.textContent = t.clear;
@@ -162,9 +173,9 @@
         modeSelect.options[1].text = t.raw;
       }
       if (presetSelect) {
-        const lang = langSelect?.value === 'pt' ? 'pt' : 'ca';
         for (const opt of presetSelect.options) {
-          if (presets[opt.value]) opt.text = presets[opt.value][lang];
+          const labels = presetLabels[opt.value];
+          if (labels) opt.text = labels[t.presetLang] || labels.en;
         }
       }
     }
@@ -193,7 +204,7 @@
           throw new Error('Expressió invàlida');
         }
         field = (x, y) => ({ dx: fnP(x, y), dy: fnQ(x, y) });
-        errorMsg.style.color = '#4ade80'; errorMsg.textContent = 'Camp actualitzat.';
+        errorMsg.style.color = '#4ade80'; errorMsg.textContent = (i18n[langSelect?.value || 'ca'] || i18n.en).ok;
         return true;
       } catch (err) {
         errorMsg.style.color = '#f87171'; errorMsg.textContent = 'Error en la fórmula. Usa * per multiplicar (ex: -x - 0.2*y).';
