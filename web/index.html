@@ -136,6 +136,7 @@
   <script src="js/math.js"></script>
   <script src="js/infinity.js"></script>
   <script src="js/renderer.js"></script>
+  <script src="js/i18n.js"></script>
   <script>
     const canvas = document.getElementById('poincare');
     const ctx = canvas.getContext('2d');
@@ -195,33 +196,6 @@
         bg: 'Ван дер Пол', uk: 'Ван дер Поль', ja: 'ファン・デル・ポール', 'zh-Hans': '范德波尔'
       }
     };
-    function applyLang() {
-      const code = langSelect?.value || 'ca';
-      const t = i18n[code] || i18n.en;
-      if (subtitleEl) subtitleEl.textContent = t.sub;
-      if (errorMsg && errorMsg.style.color === 'rgb(74, 222, 128)') errorMsg.textContent = t.ok;
-      drawBtn.textContent = t.draw;
-      clearBtn.textContent = t.clear;
-      if (modeSelect && modeSelect.options.length >= 2) {
-        modeSelect.options[0].text = t.compact;
-        modeSelect.options[1].text = t.raw;
-      }
-      if (presetSelect) {
-        for (const opt of presetSelect.options) {
-          const labels = presetLabels[opt.value];
-          if (labels) opt.text = labels[t.presetLang] || labels.en;
-        }
-      }
-    }
-    presetSelect?.addEventListener('change', () => {
-      const pr = presets[presetSelect.value];
-      if (!pr) return;
-      pInput.value = pr.p;
-      qInput.value = pr.q;
-      if (!compileField()) return;
-      if (seeds.length === 0) seeds.push([0.6, 0], [1.2, 0], [2.0, 0], [-0.8, 0.4]);
-      render();
-    });
     langSelect?.addEventListener('change', applyLang);
     applyLang();
 
@@ -309,6 +283,19 @@
       toCanvas,
       tooltipEl: document.getElementById('infTooltip'),
     });
+    const i18nCtrl = window.RetratI18n.createI18nController({
+      translations: typeof TRANSLATIONS !== 'undefined' ? TRANSLATIONS : {},
+      getLang: () => (typeof currentLang !== 'undefined' ? currentLang : (langSelect ? langSelect.value : 'en')),
+      onAfterApply: () => {
+        if (typeof infinityCtrl !== 'undefined' && infinityCtrl?.draw) {
+          infinityCtrl.draw();
+        }
+      }
+    });
+    function applyLang() {
+      i18nCtrl.applyLang();
+    }
+
     const renderer = window.RetratRenderer.createRenderer({
       canvas,
       ctx,
