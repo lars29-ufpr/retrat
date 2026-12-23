@@ -135,6 +135,7 @@
 
   <script src="js/math.js"></script>
   <script src="js/infinity.js"></script>
+  <script src="js/renderer.js"></script>
   <script>
     const canvas = document.getElementById('poincare');
     const ctx = canvas.getContext('2d');
@@ -255,22 +256,7 @@
       return found;
     }
 
-    function drawSingularities() {
-      const pts = findSingularities();
-      for (const pt of pts) {
-        const { X, Y } = toPoincare(pt.x, pt.y);
-        if (X * X + Y * Y >= 0.99) continue;
-        const { px, py } = toCanvas(X, Y);
-        ctx.save();
-        if (pt.kind === 'saddle') {
-          ctx.strokeStyle = '#b91c1c';
-          ctx.lineWidth = 2;
-          const s = 5.5;
-          ctx.beginPath();
-          ctx.moveTo(px - s, py - s); ctx.lineTo(px + s, py + s);
-          ctx.moveTo(px - s, py + s); ctx.lineTo(px + s, py - s);
-          ctx.stroke();
-        } else {
+ else {
           ctx.fillStyle = pt.kind === 'degenerate' ? '#d97706' : '#0f172a';
           ctx.beginPath();
           ctx.arc(px, py, 4.2, 0, Math.PI * 2);
@@ -280,45 +266,9 @@
       }
     }
 
-    function drawOrbit(x0, y0, dir, color) {
-      let x = x0, y = y0;
-      const h = dir * 0.03;
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      let started = false;
-
-      for (let i = 0; i < 400; i++) {
-        const { X, Y } = toPoincare(x, y);
-        if (!Number.isFinite(X) || !Number.isFinite(Y) || X * X + Y * Y > 0.999 || Math.hypot(x, y) > 25) break;
-        const { px, py } = toCanvas(X, Y);
-        if (!started) { ctx.moveTo(px, py); started = true; }
-        else ctx.lineTo(px, py);
-        const next = rk4Step(x, y, h);
-        x = next.x; y = next.y;
-      }
       ctx.stroke();
     }
 
-    function render() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, R, 0, Math.PI * 2);
-      ctx.clip();
-
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy);
-      ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R);
-      ctx.stroke();
-
-      for (const [x0, y0] of seeds) {
-        drawOrbit(x0, y0, 1, '#1d4ed8');
-        drawOrbit(x0, y0, -1, '#dc2626');
-      }
       drawSingularities();
       // Marcador discreto da origem (0, 0)
       ctx.fillStyle = '#0f172a';
@@ -359,6 +309,25 @@
       toCanvas,
       tooltipEl: document.getElementById('infTooltip'),
     });
+    const renderer = window.RetratRenderer.createRenderer({
+      canvas,
+      ctx,
+      getState: () => ({
+        field,
+        mode: modeSelect ? modeSelect.value : 'desingularized',
+        stepSize: stepInput ? parseFloat(stepInput.value) || 0.02 : 0.02,
+        orbits,
+        singularities
+      }),
+      toPoincare,
+      toCanvas,
+      rk4Step,
+      infinityCtrl
+    });
+    function render() {
+      renderer.render();
+    }
+
 
     drawBtn.addEventListener('click', () => {
       if (!compileField()) return;
