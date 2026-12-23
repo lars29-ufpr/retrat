@@ -54,7 +54,8 @@ if (typeof window !== "undefined" && window.RetratPresets && window.RetratPreset
       ref: "Artes, Cairo & Llibre (2025), doi:10.1007/s12346-025-01227-9"
     },
     rayleigh_2026: {
-      p: "y - 0.4*(y*y*y/3 - y)",
+      params: { eps: { min: 0, max: 2, step: 0.05, value: 0.4 } },
+      p: "y - eps*(y*y*y/3 - y)",
       q: "-x",
       label: { "pt-br": "Oscilador de Rayleigh", en: "Rayleigh oscillator" },
       guide: {
