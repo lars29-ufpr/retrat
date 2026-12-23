@@ -123,9 +123,15 @@
       <option value="raw">Pla (x, y)</option>
     </select>
     <button id="drawBtn" class="primary" type="button">Dibuixar</button>
+    <button id="guideBtn" type="button">Guia</button>
   </div>
   <div id="errorMsg"></div>
 
+  <aside id="guidePanel" style="display:none;margin:10px 0;padding:12px 14px;background:#0f172a;border:1px solid #334155;border-radius:10px;color:#e2e8f0;">
+    <strong id="guideTitle"></strong>
+    <p id="guideBody" style="margin:6px 0 4px;"></p>
+    <small id="guideRef" style="color:#94a3b8;"></small>
+  </aside>
   <canvas id="poincare" width="460" height="460"></canvas>
   <div id="infTooltip"></div>
 
@@ -322,7 +328,27 @@
       if (seeds.length === 0) {
         seeds.push([0.6, 0], [1.2, 0], [2.0, 0], [-0.8, 0.4]);
       }
-      render();
+      const guideBtn = document.getElementById('guideBtn');
+    const guidePanel = document.getElementById('guidePanel');
+    const guideTitle = document.getElementById('guideTitle');
+    const guideBody = document.getElementById('guideBody');
+    const guideRef = document.getElementById('guideRef');
+    function syncGuide() {
+      const item = presets[presetSelect.value] || {};
+      const lang = langSelect ? langSelect.value : 'pt-br';
+      guideTitle.textContent = (item.label && (item.label[lang] || item.label['pt-br'] || item.label.en)) || presetSelect.value;
+      guideBody.textContent = (item.guide && (item.guide[lang] || item.guide['pt-br'] || item.guide.en)) || '';
+      guideRef.textContent = item.ref ? `Ref: ${item.ref}` : '';
+    }
+    guideBtn?.addEventListener('click', () => {
+      const open = guidePanel.style.display !== 'none';
+      guidePanel.style.display = open ? 'none' : 'block';
+      if (!open) syncGuide();
+    });
+    presetSelect?.addEventListener('change', () => {
+      if (guidePanel && guidePanel.style.display !== 'none') syncGuide();
+    });
+    render();
     });
     modeSelect?.addEventListener('change', () => render());
 
