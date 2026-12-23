@@ -69,6 +69,7 @@ if (typeof window !== "undefined" && window.RetratPresets && window.RetratPreset
 if (typeof window !== "undefined" && window.RetratPresets && window.RetratPresets.PRESETS) {
   Object.assign(window.RetratPresets.PRESETS, {
     rezende_snsn: {
+      params: { mu: { min: -1, max: 1, step: 0.05, value: 0 } },
       p: "x*x + 0.5*x*y - 0.3*y*y",
       q: "y - 0.4*x*x + 0.2*x*y + 0.3*y*y",
       label: { "pt-br": "Sela-nó sn(2) (Artés, Rezende & Oliveira, 2014)", en: "Saddle-node sn(2) (Artés, Rezende & Oliveira, 2014)" },
