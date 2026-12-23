@@ -27,7 +27,8 @@
     vdp: {
       id: 'vdp',
       p: 'y',
-      q: '(1 - x*x)*y - x',
+      params: { mu: { min: 0.1, max: 3, step: 0.05, value: 1 } },
+      q: 'mu*(1 - x*x)*y - x',
       mode: 'compact',
       label: { ca: 'Van der Pol', 'pt-br': 'Van der Pol', es: 'Van der Pol', en: 'Van der Pol', fr: 'Van der Pol' },
       guide: {
