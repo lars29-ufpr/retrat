@@ -3,7 +3,8 @@
     focus: {
       id: 'focus',
       p: 'y',
-      q: '-x - 0.2*y',
+      params: { zeta: { min: -1, max: 1, step: 0.05, value: 0.2 } },
+      q: '-x - zeta*y',
       mode: 'compact',
       label: { ca: 'Focus esmorteït', 'pt-br': 'Foco amortecido', es: 'Foco amortiguado', en: 'Damped focus', fr: 'Foyer amorti' },
       guide: {
