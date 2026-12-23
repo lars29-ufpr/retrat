@@ -133,6 +133,7 @@
     <button id="clearBtn" type="button">Netejar</button>
   </div>
 
+  <script src="js/math.js"></script>
   <script src="js/infinity.js"></script>
   <script>
     const canvas = document.getElementById('poincare');
@@ -223,18 +224,6 @@
     langSelect?.addEventListener('change', applyLang);
     applyLang();
 
-    function compileField() {
-      const pExpr = pInput.value.trim().replace(/\^/g, '**');
-      const qExpr = qInput.value.trim().replace(/\^/g, '**');
-      try {
-        const fnP = new Function('x', 'y', `return (${pExpr});`);
-        const fnQ = new Function('x', 'y', `return (${qExpr});`);
-        // Teste rápido para validar sintaxe
-        const testP = fnP(0.1, 0.2);
-        const testQ = fnQ(0.1, 0.2);
-        if (typeof testP !== 'number' || typeof testQ !== 'number') {
-          throw new Error('Expressió invàlida');
-        }
         field = (x, y) => ({ dx: fnP(x, y), dy: fnQ(x, y) });
         errorMsg.style.color = '#4ade80'; errorMsg.textContent = (i18n[langSelect?.value || 'ca'] || i18n.en).ok;
         return true;
@@ -244,88 +233,19 @@
       }
     }
 
-    function toPoincare(x, y) {
-      const denom = Math.sqrt(1 + x * x + y * y);
-      return { X: x / denom, Y: y / denom };
+
+
+
+
+;
     }
 
-    function fromPoincare(X, Y) {
-      const r2 = X * X + Y * Y;
-      if (r2 >= 0.999) return null;
-      const scale = 1 / Math.sqrt(1 - r2);
-      return { x: X * scale, y: Y * scale };
-    }
 
-    function toCanvas(X, Y) {
-      return { px: cx + X * R, py: cy - Y * R };
-    }
 
-    function scaledField(x, y) {
-      const v = field(x, y);
-      if (!modeSelect || modeSelect.value === 'raw') return v;
-      const r2 = x * x + y * y;
-      const scale = 1 / Math.sqrt(1 + r2);
-      return { dx: v.dx * scale, dy: v.dy * scale };
-    }
-
-    function rk4Step(x, y, h) {
-      const k1 = scaledField(x, y);
-      const k2 = scaledField(x + 0.5 * h * k1.dx, y + 0.5 * h * k1.dy);
-      const k3 = scaledField(x + 0.5 * h * k2.dx, y + 0.5 * h * k2.dy);
-      const k4 = scaledField(x + h * k3.dx, y + h * k3.dy);
-      return {
-        x: x + (h / 6) * (k1.dx + 2 * k2.dx + 2 * k3.dx + k4.dx),
-        y: y + (h / 6) * (k1.dy + 2 * k2.dy + 2 * k3.dy + k4.dy)
-      };
-    }
-
-    function jacobian(x, y) {
-      const eps = 1e-4;
-      const f0 = field(x, y);
-      const fx = field(x + eps, y);
-      const fy = field(x, y + eps);
-      return [
-        [(fx.dx - f0.dx) / eps, (fy.dx - f0.dx) / eps],
-        [(fx.dy - f0.dy) / eps, (fy.dy - f0.dy) / eps]
-      ];
-    }
-
-    function classifyPoint(x, y) {
-      const [[a, b], [c, d]] = jacobian(x, y);
-      const det = a * d - b * c;
-      const tr = a + d;
-      if (!Number.isFinite(det) || !Number.isFinite(tr)) return 'unknown';
-      if (Math.abs(det) < 1e-4) return 'degenerate';
-      if (det < 0) return 'saddle';
-      const disc = tr * tr - 4 * det;
-      if (disc < 0) return Math.abs(tr) < 1e-3 ? 'center' : 'focus';
-      return 'node';
-    }
-
-    function newtonZero(x0, y0) {
-      let x = x0, y = y0;
-      for (let i = 0; i < 12; i++) {
-        const f = field(x, y);
-        const norm = Math.hypot(f.dx, f.dy);
-        if (norm < 1e-7) return { x, y };
-        const [[a, b], [c, d]] = jacobian(x, y);
-        const det = a * d - b * c;
-        if (Math.abs(det) < 1e-9) return null;
-        const dx = (d * f.dx - b * f.dy) / det;
-        const dy = (-c * f.dx + a * f.dy) / det;
-        x -= dx; y -= dy;
-        if (Math.hypot(dx, dy) < 1e-8) break;
-      }
       const f = field(x, y);
       return Math.hypot(f.dx, f.dy) < 1e-5 ? { x, y } : null;
     }
 
-    function findSingularities() {
-      const found = [];
-      const guesses = [[0, 0]];
-      for (let gx = -3; gx <= 3; gx += 1.5) {
-        for (let gy = -3; gy <= 3; gy += 1.5) guesses.push([gx, gy]);
-      }
       for (const [gx, gy] of guesses) {
         const pt = newtonZero(gx, gy);
         if (!pt || Math.hypot(pt.x, pt.y) > 8) continue;
@@ -414,6 +334,22 @@
       ctx.stroke();
 
       infinityCtrl?.draw();
+    }
+
+    const {
+      compileField,
+      toPoincare,
+      fromPoincare,
+      toCanvas: toPoincareCanvas,
+      scaledField,
+      rk4Step,
+      jacobian,
+      classifyPoint,
+      newtonZero,
+      findSingularities
+    } = window.RetratMath;
+    function toCanvas(X, Y) {
+      return toPoincareCanvas(X, Y, canvas.width, canvas.height);
     }
 
     const infinityCtrl = window.RetratInfinity?.createInfinityController({
