@@ -368,6 +368,12 @@
     const guideTitle = document.getElementById('guideTitle');
     const guideBody = document.getElementById('guideBody');
     const guideRef = document.getElementById('guideRef');
+    function pickLocale(val, lang) {
+      if (!val) return '';
+      if (typeof val === 'string') return val;
+      const key = (lang || 'pt-br').toLowerCase();
+      return val[key] || val[key.split('-')[0]] || val['pt-br'] || val.en || '';
+    }
     function syncGuide() {
       const item = presets[presetSelect.value] || {};
       const lang = langSelect ? langSelect.value : 'pt-br';
