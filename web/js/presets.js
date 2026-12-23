@@ -71,7 +71,7 @@ if (typeof window !== "undefined" && window.RetratPresets && window.RetratPreset
     rezende_snsn: {
       params: { mu: { min: -1, max: 1, step: 0.05, value: 0 } },
       p: "x*x + 0.5*x*y - 0.3*y*y",
-      q: "y - 0.4*x*x + 0.2*x*y + 0.3*y*y",
+      q: "y - 0.4*x*x + 0.2*x*y + 0.3*y*y + mu",
       label: { "pt-br": "Sela-nó sn(2) (Artés, Rezende & Oliveira, 2014)", en: "Saddle-node sn(2) (Artés, Rezende & Oliveira, 2014)" },
       guide: {
         "pt-br": "Sistema quadrático com sela-nó dupla semi-elementar sn(2) na origem (dot x = g x^2 + 2h xy + k y^2, dot y = y + l x^2 + 2m xy + n y^2) e comportamento degenerado no bordo de Poincaré.",
