@@ -65,3 +65,18 @@ if (typeof window !== "undefined" && window.RetratPresets && window.RetratPreset
     }
   });
 }
+
+if (typeof window !== "undefined" && window.RetratPresets && window.RetratPresets.PRESETS) {
+  Object.assign(window.RetratPresets.PRESETS, {
+    rezende_snsn: {
+      p: "x*x + 0.5*x*y - 0.3*y*y",
+      q: "y - 0.4*x*x + 0.2*x*y + 0.3*y*y",
+      label: { "pt-br": "Sela-nó sn(2) (Artés, Rezende & Oliveira, 2014)", en: "Saddle-node sn(2) (Artés, Rezende & Oliveira, 2014)" },
+      guide: {
+        "pt-br": "Sistema quadrático com sela-nó dupla semi-elementar sn(2) na origem (dot x = g x^2 + 2h xy + k y^2, dot y = y + l x^2 + 2m xy + n y^2) e comportamento degenerado no bordo de Poincaré.",
+        en: "Quadratic system with a semi-elementary double saddle-node sn(2) at the origin (dot x = g x^2 + 2h xy + k y^2, dot y = y + l x^2 + 2m xy + n y^2) and degenerate behavior at the Poincaré boundary."
+      },
+      ref: "Artés, Rezende & Oliveira (2014), Int. J. Bifurcation and Chaos"
+    }
+  });
+}
