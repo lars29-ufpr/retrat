@@ -158,6 +158,7 @@
     <button id="drawBtn" class="primary" type="button">Dibuixar</button>
     <button id="guideBtn" type="button">Guia</button>
     <button id="themeBtn" type="button">Escuro</button>
+    <div id="presetParams" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;"></div>
   </div>
   <div id="errorMsg"></div>
 
@@ -374,6 +375,43 @@
       const key = (lang || 'pt-br').toLowerCase();
       return val[key] || val[key.split('-')[0]] || val['pt-br'] || val.en || '';
     }
+    function syncPresetParams() {
+      const box = document.getElementById('presetParams');
+      if (!box) return;
+      const key = presetSelect ? presetSelect.value : '';
+      const presets = (window.RetratPresets && window.RetratPresets.PRESETS) || {};
+      const item = presets[key] || {};
+      const params = item.params;
+      box.innerHTML = '';
+      if (!params || typeof params !== 'object' || Object.keys(params).length === 0) {
+        box.style.display = 'none';
+        return;
+      }
+      box.style.display = 'flex';
+      Object.entries(params).forEach(([name, cfg]) => {
+        const min = typeof cfg.min === 'number' ? cfg.min : -5;
+        const max = typeof cfg.max === 'number' ? cfg.max : 5;
+        const step = typeof cfg.step === 'number' ? cfg.step : 0.1;
+        const val = typeof cfg.value === 'number' ? cfg.value : 0;
+        const wrap = document.createElement('label');
+        wrap.style.cssText = 'display:inline-flex;align-items:center;gap:4px;font-size:12px;';
+        const span = document.createElement('span');
+        span.textContent = `${name}=${val}`;
+        const input = document.createElement('input');
+        input.type = 'range';
+        input.min = String(min);
+        input.max = String(max);
+        input.step = String(step);
+        input.value = String(val);
+        input.dataset.paramName = name;
+        input.addEventListener('input', () => {
+          span.textContent = `${name}=${input.value}`;
+          if (typeof render === 'function') render();
+        });
+        wrap.append(span, input);
+        box.appendChild(wrap);
+      });
+    }
     function syncGuide() {
       const item = presets[presetSelect.value] || {};
       const lang = langSelect ? langSelect.value : 'pt-br';
@@ -388,6 +426,7 @@
       if (!open) syncGuide();
     });
     presetSelect?.addEventListener('change', () => {
+      syncPresetParams();
       if (guidePanel && guidePanel.style.display !== 'none') syncGuide();
     });
     const themeBtn = document.getElementById('themeBtn');
@@ -410,6 +449,7 @@
       const cur = document.documentElement.getAttribute('data-theme') || 'light';
       applyTheme(cur === 'dark' ? 'light' : 'dark');
     });
+    syncPresetParams();
     render();
     });
     modeSelect?.addEventListener('change', () => render());
