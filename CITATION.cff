@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use Retrat in research, teaching, or derived software, please cite it using the metadata below."
+title: "Retrat"
+authors:
+  - family-names: "Ribeiro de Santana"
+    given-names: "Luiz Antonio"
+    affiliation: "Departamento de Matemática (DMAT), Universidade Federal do Paraná (UFPR)"
+    email: "lars@ufpr.br"
+repository-code: "https://github.com/lars29-ufpr/retrat"
+license: MIT
+date-released: "2026-12-23"
+abstract: "Open-source web application for exploring planar polynomial dynamical systems on the Poincaré disc, inspired by P4."
