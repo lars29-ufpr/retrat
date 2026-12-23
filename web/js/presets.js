@@ -40,3 +40,28 @@
 
   window.RetratPresets = { PRESETS };
 })();
+
+if (typeof window !== "undefined" && window.RetratPresets && window.RetratPresets.PRESETS) {
+  Object.assign(window.RetratPresets.PRESETS, {
+    artes_fam4: {
+      p: "y",
+      q: "0.2 - 0.6*x - 0.15*y + 0.4*x*x + 0.2*x*y - 0.1*y*y",
+      label: { "pt-br": "Familia IV (Artes et al., 2025)", en: "Family IV (Artes et al., 2025)" },
+      guide: {
+        "pt-br": "Recorte quadratico da Familia IV (dot x = y, dot y = d + ax + by + l x^2 + m xy + n y^2) para testar bordo de Poincare e separatrizes.",
+        en: "Quadratic Family IV slice (dot x = y, dot y = d + ax + by + l x^2 + m xy + n y^2) for Poincare boundary and separatrix checks."
+      },
+      ref: "Artes, Cairo & Llibre (2025), doi:10.1007/s12346-025-01227-9"
+    },
+    rayleigh_2026: {
+      p: "y - 0.4*(y*y*y/3 - y)",
+      q: "-x",
+      label: { "pt-br": "Oscilador de Rayleigh", en: "Rayleigh oscillator" },
+      guide: {
+        "pt-br": "Comparacao direta com Van der Pol no disco de Poincare com ciclo limite e dinamica no infinito.",
+        en: "Direct comparison with Van der Pol on the Poincare disk with limit cycle and infinity behavior."
+      },
+      ref: "Llibre, Oliveira et al. (2026) / P4 benchmark"
+    }
+  });
+}
