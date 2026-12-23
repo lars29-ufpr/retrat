@@ -160,10 +160,10 @@
     const modeSelect = document.getElementById('modeSelect');
     const langSelect = document.getElementById('langSelect');
     const presetSelect = document.getElementById('presetSelect');
-    const presets = {
-      focus:  { p: 'y', q: '-x - 0.2*y', ca: 'Focus esmorteït', pt: 'Foco amortecido' },
-      saddle: { p: 'x', q: '-y',          ca: 'Sella lineal',    pt: 'Sela linear' },
-      vdp:    { p: 'y', q: '(1 - x*x)*y - x', ca: 'Van der Pol',  pt: 'Van der Pol' }
+    const presets = (window.RetratPresets && window.RetratPresets.PRESETS) || {
+      focus:  { p: 'y', q: '-x - 0.2*y', label: { ca: 'Focus esmorteït', 'pt-br': 'Foco amortecido' } },
+      saddle: { p: 'x', q: '-y', label: { ca: 'Sella lineal', 'pt-br': 'Sela linear' } },
+      vdp:    { p: 'y', q: '(1 - x*x)*y - x', label: { ca: 'Van der Pol', 'pt-br': 'Van der Pol' } }
     };
     const subtitleEl = document.querySelector('p');
     const i18n = {
