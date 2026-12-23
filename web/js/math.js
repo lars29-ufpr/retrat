@@ -1,13 +1,15 @@
 (function () {
-  function compileField(dxExpr, dyExpr) {
-    const fnX = new Function('x', 'y', `return (${dxExpr});`);
-    const fnY = new Function('x', 'y', `return (${dyExpr});`);
-    const test = fnX(0.1, -0.2);
-    const testY = fnY(0.1, -0.2);
+  function compileField(dxExpr, dyExpr, params = {}) {
+    const names = Object.keys(params || {});
+    const values = names.map((k) => Number(params[k]));
+    const fnX = new Function('x', 'y', ...names, `return (${dxExpr});`);
+    const fnY = new Function('x', 'y', ...names, `return (${dyExpr});`);
+    const test = fnX(0.1, -0.2, ...values);
+    const testY = fnY(0.1, -0.2, ...values);
     if (!Number.isFinite(test) || !Number.isFinite(testY)) {
       throw new Error('Expressao invalida ou nao numerica.');
     }
-    return (x, y) => ({ dx: fnX(x, y), dy: fnY(x, y) });
+    return (x, y) => ({ dx: fnX(x, y, ...values), dy: fnY(x, y, ...values) });
   }
 
   function toPoincare(x, y) {

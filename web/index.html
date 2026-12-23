@@ -360,7 +360,7 @@
 
 
     drawBtn.addEventListener('click', () => {
-      if (!compileField()) return;
+      if (!compileField(dxInput?.value, dyInput?.value, getPresetParams())) return;
       if (seeds.length === 0) {
         seeds.push([0.6, 0], [1.2, 0], [2.0, 0], [-0.8, 0.4]);
       }
@@ -374,6 +374,16 @@
       if (typeof val === 'string') return val;
       const key = (lang || 'pt-br').toLowerCase();
       return val[key] || val[key.split('-')[0]] || val['pt-br'] || val.en || '';
+    }
+    function getPresetParams() {
+      const box = document.getElementById('presetParams');
+      if (!box) return {};
+      const out = {};
+      box.querySelectorAll('input[data-param-name]').forEach((input) => {
+        const val = Number(input.value);
+        if (Number.isFinite(val)) out[input.dataset.paramName] = val;
+      });
+      return out;
     }
     function syncPresetParams() {
       const box = document.getElementById('presetParams');
@@ -406,7 +416,7 @@
         input.dataset.paramName = name;
         input.addEventListener('input', () => {
           span.textContent = `${name}=${input.value}`;
-          if (typeof render === 'function') render();
+          if (typeof compileField === 'function') { try { currentField = compileField(dxInput.value, dyInput.value, getPresetParams()); } catch (_) {} } if (typeof render === 'function') render();
         });
         wrap.append(span, input);
         box.appendChild(wrap);
@@ -475,7 +485,7 @@
       });
     });
 
-    compileField();
+    try { compileField(dxInput?.value, dyInput?.value, getPresetParams()); } catch (_) {}
     render();
   </script>
 </body>
