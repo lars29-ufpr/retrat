@@ -47,7 +47,8 @@ if (typeof window !== "undefined" && window.RetratPresets && window.RetratPreset
   Object.assign(window.RetratPresets.PRESETS, {
     artes_fam4: {
       p: "y",
-      q: "0.2 - 0.6*x - 0.15*y + 0.4*x*x + 0.2*x*y - 0.1*y*y",
+      params: { d: { min: -1, max: 1, step: 0.05, value: 0.2 } },
+      q: "d - 0.6*x - 0.15*y + 0.4*x*x + 0.2*x*y - 0.1*y*y",
       label: { "pt-br": "Familia IV (Artes et al., 2025)", en: "Family IV (Artes et al., 2025)" },
       guide: {
         "pt-br": "Recorte quadratico da Familia IV (dot x = y, dot y = d + ax + by + l x^2 + m xy + n y^2) para testar bordo de Poincare e separatrizes.",
