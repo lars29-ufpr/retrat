@@ -21,8 +21,8 @@
       mode: 'compact',
       label: { ca: 'Sella lineal', 'pt-br': 'Sela linear', es: 'Silla lineal', en: 'Linear saddle', fr: 'Col linéaire' },
       guide: {
-        'pt-br': 'Sela hiperbólica em (0,0) com separatrizes ao longo dos eixos; observe os quatro setores no disco e o encontro com o círculo do infinito.',
-        en: 'Hyperbolic saddle at (0,0) with separatrices along the axes meeting the circle at infinity.'
+        'pt-br': 'Sela hiperbólica em (0,0) com parâmetro k (padrão 1) e separatrizes ao longo dos eixos; observe os quatro setores no disco e o encontro com o círculo do infinito.',
+        en: 'Hyperbolic saddle at (0,0) with parameter k (default 1) and separatrices along the axes meeting the circle at infinity.'
       },
       ref: 'Linear / P4 baseline'
     },
