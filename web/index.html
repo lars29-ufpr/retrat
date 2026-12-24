@@ -141,22 +141,25 @@
       <option value="zh-Hans">zh-Hans</option>
     </select>
   </div>
-  <p>Disc de Poincaré — clica per afegir òrbites</p>
+  <p data-i18n="sub">Disc de Poincaré — clica per afegir òrbites</p>
 
   <div class="controls">
     <select id="presetSelect" aria-label="Exemples" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:8px 10px;">
       <option value="focus">Focus esmorteït</option>
       <option value="saddle">Sella lineal</option>
       <option value="vdp">Van der Pol</option>
+      <option value="artes_fam4">Família IV (Artés et al., 2025)</option>
+      <option value="rayleigh_2026">Oscil·lador de Rayleigh</option>
+      <option value="rezende_snsn">Sella-node sn(2) (Artés, Rezende &amp; Oliveira, 2014)</option>
     </select>
     <label class="field">x' = <input id="pInput" type="text" value="y" /></label>
     <label class="field">y' = <input id="qInput" type="text" value="-x - 0.2*y" /></label>
     <select id="modeSelect" title="Mode d'integració" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:8px 10px;">
-      <option value="compact">Poincaré (suau)</option>
-      <option value="raw">Pla (x, y)</option>
+      <option value="compact" data-i18n="compact">Poincaré (suau)</option>
+      <option value="raw" data-i18n="raw">Pla (x, y)</option>
     </select>
-    <button id="drawBtn" class="primary" type="button">Dibuixar</button>
-    <button id="guideBtn" type="button">Guia</button>
+    <button id="drawBtn" class="primary" type="button" data-i18n="draw">Dibuixar</button>
+    <button id="guideBtn" type="button" data-i18n="guide">Guia</button>
     <button id="themeBtn" type="button">Escuro</button>
     <div id="presetParams" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;"></div>
   </div>
@@ -172,7 +175,7 @@
   <div id="infTooltip"></div>
 
   <div class="actions">
-    <button id="clearBtn" type="button">Netejar</button>
+    <button id="clearBtn" type="button" data-i18n="clear">Netejar</button>
   </div>
 
   <script src="js/math.js"></script>
@@ -209,38 +212,61 @@
     };
     const subtitleEl = document.querySelector('p');
     const i18n = {
-      ca:      { sub: 'Disc de Poincaré — clica per afegir òrbites', draw: 'Dibuixar', clear: 'Netejar', compact: 'Poincaré (suau)',  raw: 'Pla (x, y)',    presetLang: 'ca', ok: 'Camp actualitzat.' },
-      'pt-br': { sub: 'Disco de Poincaré — clique para adicionar órbitas', draw: 'Desenhar', clear: 'Limpar',  compact: 'Poincaré (suave)', raw: 'Plano (x, y)',  presetLang: 'pt', ok: 'Campo atualizado.' },
-      es:      { sub: 'Disco de Poincaré — haz clic para añadir órbitas', draw: 'Dibujar',  clear: 'Limpiar', compact: 'Poincaré (suave)', raw: 'Plano (x, y)',  presetLang: 'es', ok: 'Campo actualizado.' },
-      en:      { sub: 'Poincaré disk — click to add orbits',              draw: 'Draw',     clear: 'Clear',   compact: 'Poincaré (smooth)',raw: 'Plane (x, y)',  presetLang: 'en', ok: 'Field updated.' },
-      fr:      { sub: 'Disque de Poincaré — cliquez pour ajouter des orbites', draw: 'Tracer', clear: 'Effacer', compact: 'Poincaré (lissé)', raw: 'Plan (x, y)', presetLang: 'fr', ok: 'Champ mis à jour.' },
-      de:      { sub: 'Poincaré-Kreis — klicken für Orbits',              draw: 'Zeichnen', clear: 'Leeren',  compact: 'Poincaré (glatt)', raw: 'Ebene (x, y)',  presetLang: 'de', ok: 'Feld aktualisiert.' },
-      it:      { sub: 'Disco di Poincaré — clicca per aggiungere orbite', draw: 'Disegna',  clear: 'Pulisci', compact: 'Poincaré (liscio)',raw: 'Piano (x, y)',  presetLang: 'it', ok: 'Campo aggiornato.' },
-      ru:      { sub: 'Диск Пуанкаре — нажмите для орбит',                draw: 'Рисовать', clear: 'Очистить',compact: 'Пуанкаре (плавно)',raw: 'Плоскость (x,y)',presetLang: 'ru', ok: 'Поле обновлено.' },
-      bg:      { sub: 'Диск на Поанкаре — клик за орбити',               draw: 'Чертай',   clear: 'Изчисти', compact: 'Поанкаре (плавно)',raw: 'Равнина (x,y)', presetLang: 'bg', ok: 'Полето е актуализирано.' },
-      uk:      { sub: 'Диск Пуанкаре — натисніть для орбіт',              draw: 'Малювати', clear: 'Очистити',compact: 'Пуанкаре (плавно)',raw: 'Площина (x,y)', presetLang: 'uk', ok: 'Поле оновлено.' },
-      ja:      { sub: 'ポアンカレ円板 — クリックで軌道を追加',            draw: '描画',     clear: '消去',    compact: 'ポアンカレ（平滑）',raw: '平面 (x, y)',  presetLang: 'ja', ok: 'ベクトル場を更新しました。' },
-      'zh-Hans':{ sub: '庞加莱圆盘 — 点击添加轨道',                      draw: '绘制',     clear: '清除',    compact: '庞加莱（平滑）', raw: '平面 (x, y)',  presetLang: 'zh-Hans', ok: '向量场已更新。' }
+      ca:      { sub: 'Disc de Poincaré — clica per afegir òrbites', draw: 'Dibuixar', clear: 'Netejar', guide: 'Guia', themeLight: 'Clar', themeDark: 'Fosc', compact: 'Poincaré (suau)',  raw: 'Pla (x, y)',    presetLang: 'ca', ok: 'Camp actualitzat.' },
+      'pt-br': { sub: 'Disco de Poincaré — clique para adicionar órbitas', draw: 'Desenhar', clear: 'Limpar', guide: 'Guia', themeLight: 'Claro', themeDark: 'Escuro', compact: 'Poincaré (suave)', raw: 'Plano (x, y)',  presetLang: 'pt-br', ok: 'Campo atualizado.' },
+      es:      { sub: 'Disco de Poincaré — haz clic para añadir órbitas', draw: 'Dibujar',  clear: 'Limpiar', guide: 'Guía', themeLight: 'Claro', themeDark: 'Oscuro', compact: 'Poincaré (suave)', raw: 'Plano (x, y)',  presetLang: 'es', ok: 'Campo actualizado.' },
+      en:      { sub: 'Poincaré disk — click to add orbits',              draw: 'Draw',     clear: 'Clear',   guide: 'Guide', themeLight: 'Light', themeDark: 'Dark', compact: 'Poincaré (smooth)',raw: 'Plane (x, y)',  presetLang: 'en', ok: 'Field updated.' },
+      fr:      { sub: 'Disque de Poincaré — cliquez pour ajouter des orbites', draw: 'Tracer', clear: 'Effacer', guide: 'Guide', themeLight: 'Clair', themeDark: 'Sombre', compact: 'Poincaré (lissé)', raw: 'Plan (x, y)', presetLang: 'fr', ok: 'Champ mis à jour.' },
+      de:      { sub: 'Poincaré-Kreis — klicken für Orbits',              draw: 'Zeichnen', clear: 'Leeren',  guide: 'Leitfaden', themeLight: 'Hell', themeDark: 'Dunkel', compact: 'Poincaré (glatt)', raw: 'Ebene (x, y)',  presetLang: 'de', ok: 'Feld aktualisiert.' },
+      it:      { sub: 'Disco di Poincaré — clicca per aggiungere orbite', draw: 'Disegna',  clear: 'Pulisci', guide: 'Guida', themeLight: 'Chiaro', themeDark: 'Scuro', compact: 'Poincaré (liscio)',raw: 'Piano (x, y)',  presetLang: 'it', ok: 'Campo aggiornato.' },
+      ru:      { sub: 'Диск Пуанкаре — нажмите для орбит',                draw: 'Рисовать', clear: 'Очистить', guide: 'Справка', themeLight: 'Светлая', themeDark: 'Тёмная', compact: 'Пуанкаре (плавно)',raw: 'Плоскость (x,y)',presetLang: 'ru', ok: 'Поле обновлено.' },
+      bg:      { sub: 'Диск на Поанкаре — клик за орбити',               draw: 'Чертай',   clear: 'Изчисти', guide: 'Справочник', themeLight: 'Светла', themeDark: 'Тъмна', compact: 'Поанкаре (плавно)',raw: 'Равнина (x,y)', presetLang: 'bg', ok: 'Полето е актуализирано.' },
+      uk:      { sub: 'Диск Пуанкаре — натисніть для орбіт',              draw: 'Малювати', clear: 'Очистити', guide: 'Довідка', themeLight: 'Світла', themeDark: 'Темна', compact: 'Пуанкаре (плавно)',raw: 'Площина (x,y)', presetLang: 'uk', ok: 'Поле оновлено.' },
+      ja:      { sub: 'ポアンカレ円板 — クリックで軌道を追加',            draw: '描画',     clear: '消去',    guide: 'ガイド', themeLight: 'ライト', themeDark: 'ダーク', compact: 'ポアンカレ（平滑）',raw: '平面 (x, y)',  presetLang: 'ja', ok: 'ベクトル場を更新しました。' },
+      'zh-Hans':{ sub: '庞加莱圆盘 — 点击添加轨道',                      draw: '绘制',     clear: '清除',    guide: '指南', themeLight: '浅色', themeDark: '深色', compact: '庞加莱（平滑）', raw: '平面 (x, y)',  presetLang: 'zh-Hans', ok: '向量场已更新。' }
     };
     const presetLabels = {
       focus: {
-        ca: 'Focus esmorteït', pt: 'Foco amortecido', es: 'Foco amortiguado', en: 'Damped focus',
+        ca: 'Focus esmorteït', 'pt-br': 'Foco amortecido', es: 'Foco amortiguado', en: 'Damped focus',
         fr: 'Foyer amorti', de: 'Gedämpfter Fokus', it: 'Fuoco smorzato', ru: 'Затухающий фокус',
         bg: 'Затихващ фокус', uk: 'Затухаючий фокус', ja: '減衰焦点', 'zh-Hans': '阻尼焦点'
       },
       saddle: {
-        ca: 'Sella lineal', pt: 'Sela linear', es: 'Silla lineal', en: 'Linear saddle',
+        ca: 'Sella lineal', 'pt-br': 'Sela linear', es: 'Silla lineal', en: 'Linear saddle',
         fr: 'Col linéaire', de: 'Linearer Sattel', it: 'Sella lineare', ru: 'Линейное седло',
         bg: 'Линейно седло', uk: 'Лінійне сідло', ja: '線形鞍点', 'zh-Hans': '线性鞍点'
       },
       vdp: {
-        ca: 'Van der Pol', pt: 'Van der Pol', es: 'Van der Pol', en: 'Van der Pol',
+        ca: 'Van der Pol', 'pt-br': 'Van der Pol', es: 'Van der Pol', en: 'Van der Pol',
         fr: 'Van der Pol', de: 'Van der Pol', it: 'Van der Pol', ru: 'Ван дер Поль',
         bg: 'Ван дер Пол', uk: 'Ван дер Поль', ja: 'ファン・デル・ポール', 'zh-Hans': '范德波尔'
+      },
+      artes_fam4: {
+        ca: 'Família IV (Artés et al., 2025)', 'pt-br': 'Família IV (Artés et al., 2025)',
+        es: 'Familia IV (Artés et al., 2025)', en: 'Family IV (Artés et al., 2025)',
+        fr: 'Famille IV (Artés et al., 2025)', de: 'Familie IV (Artés et al., 2025)',
+        it: 'Famiglia IV (Artés et al., 2025)', ru: 'Семейство IV (Artés et al., 2025)',
+        bg: 'Семейство IV (Artés et al., 2025)', uk: 'Сімейство IV (Artés et al., 2025)',
+        ja: '族 IV (Artés et al., 2025)', 'zh-Hans': '族 IV (Artés et al., 2025)'
+      },
+      rayleigh_2026: {
+        ca: 'Oscil·lador de Rayleigh', 'pt-br': 'Oscilador de Rayleigh',
+        es: 'Oscilador de Rayleigh', en: 'Rayleigh oscillator',
+        fr: 'Oscillateur de Rayleigh', de: 'Rayleigh-Oszillator',
+        it: 'Oscillatore di Rayleigh', ru: 'Осциллятор Рэлея',
+        bg: 'Осцилатор на Рейли', uk: 'Осцилятор Релея',
+        ja: 'レイリー振動子', 'zh-Hans': '瑞利振子'
+      },
+      rezende_snsn: {
+        ca: 'Sella-node sn(2) (Artés, Rezende & Oliveira, 2014)', 'pt-br': 'Sela-nó sn(2) (Artés, Rezende & Oliveira, 2014)',
+        es: 'Silla-nodo sn(2) (Artés, Rezende & Oliveira, 2014)', en: 'Saddle-node sn(2) (Artés, Rezende & Oliveira, 2014)',
+        fr: 'Col-nœud sn(2) (Artés, Rezende & Oliveira, 2014)', de: 'Sattelknoten sn(2) (Artés, Rezende & Oliveira, 2014)',
+        it: 'Sella-nodo sn(2) (Artés, Rezende & Oliveira, 2014)', ru: 'Седло-узел sn(2) (Artés, Rezende & Oliveira, 2014)',
+        bg: 'Седло-възел sn(2) (Artés, Rezende & Oliveira, 2014)', uk: 'Сідло-вузол sn(2) (Artés, Rezende & Oliveira, 2014)',
+        ja: 'サドルノード sn(2) (Artés, Rezende & Oliveira, 2014)', 'zh-Hans': '鞍结点 sn(2) (Artés, Rezende & Oliveira, 2014)'
       }
     };
     langSelect?.addEventListener('change', applyLang);
-    applyLang();
 
         field = (x, y) => ({ dx: fnP(x, y), dy: fnQ(x, y) });
         errorMsg.style.color = '#4ade80'; errorMsg.textContent = (i18n[langSelect?.value || 'ca'] || i18n.en).ok;
@@ -327,9 +353,41 @@
       tooltipEl: document.getElementById('infTooltip'),
     });
     const i18nCtrl = window.RetratI18n.createI18nController({
-      translations: typeof TRANSLATIONS !== 'undefined' ? TRANSLATIONS : {},
-      getLang: () => (typeof currentLang !== 'undefined' ? currentLang : (langSelect ? langSelect.value : 'en')),
-      onAfterApply: () => {
+      translations: i18n,
+      getLang: () => (typeof currentLang !== 'undefined' ? currentLang : (langSelect ? langSelect.value : 'ca')),
+      onAfterApply: (lang, dict) => {
+        const t = dict || i18n[lang] || i18n.en;
+        document.documentElement.lang = lang;
+        if (subtitleEl && t.sub) subtitleEl.textContent = t.sub;
+        if (errorMsg && errorMsg.style.color === 'rgb(74, 222, 128)' && t.ok) {
+          errorMsg.textContent = t.ok;
+        }
+        if (drawBtn && t.draw) drawBtn.textContent = t.draw;
+        if (clearBtn && t.clear) clearBtn.textContent = t.clear;
+        const gBtn = document.getElementById('guideBtn');
+        if (gBtn && t.guide) gBtn.textContent = t.guide;
+        const tBtn = document.getElementById('themeBtn');
+        if (tBtn) {
+          const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+          tBtn.textContent = isDark
+            ? (t.themeLight || (lang.startsWith('en') ? 'Light' : 'Claro'))
+            : (t.themeDark || (lang.startsWith('en') ? 'Dark' : 'Escuro'));
+        }
+        if (modeSelect && modeSelect.options.length >= 2) {
+          if (t.compact) modeSelect.options[0].text = t.compact;
+          if (t.raw) modeSelect.options[1].text = t.raw;
+        }
+        if (presetSelect) {
+          for (const opt of presetSelect.options) {
+            const labels = presetLabels[opt.value] || (presets[opt.value] && presets[opt.value].label);
+            if (labels) {
+              opt.text = labels[lang] || labels[t.presetLang] || labels[lang.split('-')[0]] || labels['pt-br'] || labels.en || opt.value;
+            }
+          }
+        }
+        if (typeof syncGuide === 'function') {
+          syncGuide();
+        }
         if (typeof infinityCtrl !== 'undefined' && infinityCtrl?.draw) {
           infinityCtrl.draw();
         }
@@ -370,12 +428,14 @@
     const guidePanel = document.getElementById('guidePanel');
     const guideTitle = document.getElementById('guideTitle');
     const guideBody = document.getElementById('guideBody');
+    const guideEq = document.getElementById('guideEq');
     const guideRef = document.getElementById('guideRef');
     function pickLocale(val, lang) {
       if (!val) return '';
       if (typeof val === 'string') return val;
-      const key = (lang || 'pt-br').toLowerCase();
-      return val[key] || val[key.split('-')[0]] || val['pt-br'] || val.en || '';
+      const raw = lang || 'pt-br';
+      const key = raw.toLowerCase();
+      return val[raw] || val[key] || val[key.split('-')[0]] || val['pt-br'] || val.en || '';
     }
     function getPresetParams() {
       const box = document.getElementById('presetParams');
@@ -425,10 +485,14 @@
       });
     }
     function syncGuide() {
+      if (!presetSelect || !guideTitle || !guideBody || !guideRef) return;
       const item = presets[presetSelect.value] || {};
-      const lang = langSelect ? langSelect.value : 'pt-br';
-      guideTitle.textContent = (item.label && (item.label[lang] || item.label['pt-br'] || item.label.en)) || presetSelect.value;
-      guideBody.textContent = (item.guide && (item.guide[lang] || item.guide['pt-br'] || item.guide.en)) || '';
+      const lang = langSelect ? langSelect.value : 'ca';
+      guideTitle.textContent = pickLocale(item.label, lang) || pickLocale(presetLabels[presetSelect.value], lang) || presetSelect.value;
+      guideBody.textContent = pickLocale(item.guide, lang) || '';
+      if (guideEq) {
+        guideEq.textContent = (item.p && item.q) ? `x' = ${item.p};  y' = ${item.q}` : '';
+      }
       const refLabel = lang.startsWith('en') ? 'Ref.' : 'Ref.';
       guideRef.textContent = item.ref ? `${refLabel} ${item.ref}` : '';
     }
@@ -447,16 +511,16 @@
       const next = mode === 'dark' ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', next);
       localStorage.setItem('retrat_theme', next);
-      const lang = (langSelect && langSelect.value) || 'pt-br';
+      const lang = (langSelect && langSelect.value) || 'ca';
       if (themeBtn) {
-        if (lang.startsWith('en')) {
-          themeBtn.textContent = next === 'dark' ? 'Light' : 'Dark';
-        } else {
-          themeBtn.textContent = next === 'dark' ? 'Claro' : 'Escuro';
-        }
+        const dict = i18n[lang] || i18n.en;
+        themeBtn.textContent = next === 'dark'
+          ? (dict.themeLight || (lang.startsWith('en') ? 'Light' : 'Claro'))
+          : (dict.themeDark || (lang.startsWith('en') ? 'Dark' : 'Escuro'));
       }
     }
     applyTheme(savedTheme);
+    applyLang();
     themeBtn?.addEventListener('click', () => {
       const cur = document.documentElement.getAttribute('data-theme') || 'light';
       applyTheme(cur === 'dark' ? 'light' : 'dark');
