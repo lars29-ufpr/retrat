@@ -15,8 +15,9 @@
     },
     saddle: {
       id: 'saddle',
+      params: { k: { min: 0.2, max: 3, step: 0.1, value: 1 } },
       p: 'x',
-      q: '-y',
+      q: '-k*y',
       mode: 'compact',
       label: { ca: 'Sella lineal', 'pt-br': 'Sela linear', es: 'Silla lineal', en: 'Linear saddle', fr: 'Col linéaire' },
       guide: {
