@@ -344,9 +344,9 @@
       getState: () => ({
         field,
         mode: modeSelect ? modeSelect.value : 'desingularized',
-        stepSize: stepInput ? parseFloat(stepInput.value) || 0.02 : 0.02,
-        orbits,
-        singularities
+        stepSize: (typeof stepInput !== 'undefined' && stepInput ? parseFloat(stepInput.value) || 0.02 : 0.02),
+        orbits: seeds.map(([x, y]) => ({ x, y })),
+        singularities: []
       }),
       toPoincare,
       toCanvas,
