@@ -62,7 +62,7 @@
     function draw() {
       compute();
       for (const pt of infinityPoints) {
-        ctx.fillStyle = '#f59e0b';
+        ctx.fillStyle = '#2563eb';
         ctx.strokeStyle = '#0f172a';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
