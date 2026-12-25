@@ -87,7 +87,27 @@
       max-width: 280px;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
     }
-  </style>
+  
+    :root[data-theme="light"] .field,
+    :root[data-theme="light"] label.field,
+    :root[data-theme="light"] .controls label {
+      color: #e5e7eb;
+    }
+    :root[data-theme="light"] .field input,
+    :root[data-theme="light"] label.field input {
+      color: #f8fafc;
+      background: #111827;
+      border-color: #334155;
+    }
+    :root[data-theme="light"] p,
+    :root[data-theme="light"] .subtitle {
+      color: #334155;
+    }
+    :root[data-theme="light"] #presetParams,
+    :root[data-theme="light"] #presetParams span {
+      color: #0f172a;
+    }
+</style>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%232563eb'/></svg>">
   <style id="retratThemeStyle">
     :root, :root[data-theme="light"] {
@@ -359,7 +379,7 @@
 
 
     drawBtn.addEventListener('click', () => {
-      if (!compileField(dxInput?.value, dyInput?.value, getPresetParams())) return;
+      if (!compileField(pInput?.value, qInput?.value, getPresetParams())) return;
       if (seeds.length === 0) {
         seeds.push([0.6, 0], [1.2, 0], [2.0, 0], [-0.8, 0.4]);
       }
@@ -408,8 +428,14 @@
         const val = typeof cfg.value === 'number' ? cfg.value : 0;
         const wrap = document.createElement('label');
         wrap.style.cssText = 'display:inline-flex;align-items:center;gap:4px;font-size:12px;';
+        const decimals = String(step).includes('.') ? Math.min(4, String(step).split('.')[1].length) : 0;
+        const fmtVal = (v) => {
+          const n = Number(v);
+          return Number.isFinite(n) ? (decimals > 0 ? n.toFixed(decimals) : String(Math.round(n))) : String(v);
+        };
         const span = document.createElement('span');
-        span.textContent = `${name}=${val}`;
+        span.style.cssText = 'min-width:7.5ch;display:inline-block;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap;';
+        span.textContent = `${name}=${fmtVal(val)}`;
         const input = document.createElement('input');
         input.type = 'range';
         input.min = String(min);
@@ -417,9 +443,20 @@
         input.step = String(step);
         input.value = String(val);
         input.dataset.paramName = name;
+        let rafId = 0;
         input.addEventListener('input', () => {
-          span.textContent = `${name}=${input.value}`;
-          if (typeof compileField === 'function') { try { currentField = compileField(dxInput.value, dyInput.value, getPresetParams()); } catch (_) {} } if (typeof render === 'function') render();
+          span.textContent = `${name}=${fmtVal(input.value)}`;
+          if (typeof compileField === 'function') {
+            try {
+              const compiled = compileField(pInput?.value, qInput?.value, getPresetParams());
+              if (compiled) { field = compiled; if (typeof currentField !== 'undefined') currentField = compiled; if (errorMsg) errorMsg.textContent = ''; }
+            } catch (err) {
+              if (errorMsg) errorMsg.textContent = String(err && err.message || err);
+            }
+          }
+          if (!rafId && typeof render === 'function') {
+            rafId = requestAnimationFrame(() => { rafId = 0; render(); });
+          }
         });
         wrap.append(span, input);
         box.appendChild(wrap);
@@ -434,7 +471,21 @@
       if (guideEq) {
         guideEq.textContent = (item.p && item.q) ? `x' = ${item.p};  y' = ${item.q}` : '';
       }
-      const refLabel = lang.startsWith('en') ? 'Ref.' : 'Ref.';
+      const refLabels = {
+          ca: 'Ref.:',
+          'pt-br': 'Ref.:',
+          es: 'Ref.:',
+          en: 'Ref.:',
+          fr: 'Réf. :',
+          de: 'Ref.:',
+          it: 'Rif.:',
+          ru: 'Ист.:',
+          bg: 'Изт.:',
+          uk: 'Дж.:',
+          ja: '参照：',
+          'zh-Hans': '参考：'
+        };
+        const refLabel = refLabels[lang] || 'Ref.:';
       guideRef.textContent = item.ref ? `${refLabel} ${item.ref}` : '';
     }
     guideBtn?.addEventListener('click', () => {
@@ -443,7 +494,21 @@
       if (!open) syncGuide();
     });
     presetSelect?.addEventListener('change', () => {
+      const item = presets[presetSelect.value];
+      if (item) {
+        if (pInput && typeof item.p === 'string') pInput.value = item.p;
+        if (qInput && typeof item.q === 'string') qInput.value = item.q;
+      }
       syncPresetParams();
+      if (typeof compileField === 'function') {
+        try {
+          const compiled = compileField(pInput?.value, qInput?.value, getPresetParams());
+          if (compiled) { field = compiled; if (errorMsg) errorMsg.textContent = ''; }
+        } catch (err) {
+          if (errorMsg) errorMsg.textContent = String(err && err.message || err);
+        }
+      }
+      if (typeof render === 'function') render();
       if (guidePanel && guidePanel.style.display !== 'none') syncGuide();
     });
     const themeBtn = document.getElementById('themeBtn');
@@ -466,7 +531,18 @@
       const cur = document.documentElement.getAttribute('data-theme') || 'light';
       applyTheme(cur === 'dark' ? 'light' : 'dark');
     });
+    const initItem = presets && presetSelect ? presets[presetSelect.value] : null;
+    if (initItem) {
+      if (pInput && typeof initItem.p === 'string') pInput.value = initItem.p;
+      if (qInput && typeof initItem.q === 'string') qInput.value = initItem.q;
+    }
     syncPresetParams();
+    if (typeof compileField === 'function') {
+      try {
+        const compiled = compileField(pInput?.value, qInput?.value, getPresetParams());
+        if (compiled) { field = compiled; if (errorMsg) errorMsg.textContent = ''; }
+      } catch (_) {}
+    }
     render();
     modeSelect?.addEventListener('change', () => render());
 
@@ -491,7 +567,7 @@
       });
     });
 
-    try { compileField(dxInput?.value, dyInput?.value, getPresetParams()); } catch (_) {}
+    try { compileField(pInput?.value, qInput?.value, getPresetParams()); } catch (_) {}
     render();
   </script>
 </body>
