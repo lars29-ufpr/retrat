@@ -143,6 +143,20 @@
       for (const orb of orbits) {
         drawOrbit(orb.x, orb.y, +1, '#38bdf8');
         drawOrbit(orb.x, orb.y, -1, '#f472b6');
+      
+        const pt = isRaw ? toRawCanvas(orb.x, orb.y) : (() => {
+          const { X, Y } = toPoincare(orb.x, orb.y);
+          return toCanvas(X, Y);
+        })();
+        if (pt && Number.isFinite(pt.px) && Number.isFinite(pt.py)) {
+          ctx.fillStyle = '#f8fafc';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(pt.px, pt.py, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
       }
 
       drawSingularities();
