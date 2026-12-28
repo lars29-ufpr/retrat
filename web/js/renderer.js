@@ -167,7 +167,6 @@
       drawSingularities();
       if (!isRaw) infinityCtrl?.draw?.();
       else infinityCtrl?.clear?.();
-if (!isRaw) infinityCtrl?.draw();
     }
 
     return { drawSingularities, drawOrbit, render };
