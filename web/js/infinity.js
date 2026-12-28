@@ -134,7 +134,10 @@
     }
 
     bindTooltip();
-    return { compute, draw };
+    function clear() { infinityPoints = []; if (tooltipEl) tooltipEl.style.display = "none"; }
+
+    return { clear,
+      compute, draw };
   }
 
   window.RetratInfinity = { createInfinityController, chartForAngle };

@@ -712,6 +712,8 @@
           if (best) {
             const fmt = (v) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(3) : '—');
             singTooltip.innerHTML = `<strong>${best.type || 'Equilíbrio'}</strong> (${best.stability || '—'})<br>x=${fmt(best.x)}, y=${fmt(best.y)} · tr=${fmt((best.tr ?? best.trace))} · det=${fmt(best.det)} · Δ=${fmt(best.disc)}`;
+            singTooltip.style.visibility = 'hidden';
+            singTooltip.style.display = 'block';
             const tipRect = singTooltip.getBoundingClientRect();
             let left = ev.clientX + 14;
             let top = ev.clientY + 14;
@@ -719,6 +721,7 @@
             if (top + tipRect.height > window.innerHeight - 8) top = Math.max(8, ev.clientY - tipRect.height - 14);
             singTooltip.style.left = `${left}px`;
             singTooltip.style.top = `${top}px`;
+            singTooltip.style.visibility = 'visible';
             singTooltip.style.display = 'block';
           } else {
             singTooltip.style.display = 'none';
@@ -778,8 +781,11 @@
         render();
         return;
       }
-      const X = (ux - cx) / R;
-      const Y = (cy - uy) / R;
+      const geom = (typeof toCanvas === 'function') ? toCanvas(0, 0) : null;
+      const effR = (geom && typeof geom.radius === 'number' && geom.radius > 0) ? geom.radius : R;
+      const X = (ux - cx) / effR;
+      const Y = (cy - uy) / effR;
+      if (Math.hypot(X, Y) >= 0.9999) return;
       const pt = fromPoincare(X, Y);
       if (!pt) return;
       seeds.push([pt.x, pt.y]);
