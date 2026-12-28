@@ -40,8 +40,12 @@
           const chart = chartForAngle(curr.theta);
           const eps = 1e-2;
           const th1 = curr.theta - eps, th2 = curr.theta + eps;
-          const f1 = fieldFn(rProbe * Math.cos(th1), rProbe * Math.sin(th1));
-          const f2 = fieldFn(rProbe * Math.cos(th2), rProbe * Math.sin(th2));
+          let f1 = null, f2 = null;
+          try {
+            f1 = fieldFn(rProbe * Math.cos(th1), rProbe * Math.sin(th1));
+            f2 = fieldFn(rProbe * Math.cos(th2), rProbe * Math.sin(th2));
+          } catch (_) { f1 = null; f2 = null; }
+          if (!f1 || !f2 || !Number.isFinite(f1.dx) || !Number.isFinite(f1.dy) || !Number.isFinite(f2.dx) || !Number.isFinite(f2.dy)) continue;
           const t1 = (-f1.dx * Math.sin(th1) + f1.dy * Math.cos(th1)) / rProbe;
           const t2 = (-f2.dx * Math.sin(th2) + f2.dy * Math.cos(th2)) / rProbe;
           const lamT = (t2 - t1) / (2 * eps);
@@ -123,8 +127,14 @@
         tooltipEl.innerHTML =
           `<strong>∞ (${hit.chart})</strong> · θ = ${deg}°<br>` +
           `λ_borda ≈ ${hit.lamT.toFixed(3)} (${kind})`;
-        tooltipEl.style.left = `${ev.clientX + 12}px`;
+        tooltipEl.style.visibility = 'hidden'; tooltipEl.style.display = 'block';
+      tooltipEl.style.left = `${ev.clientX + 12}px`;
         tooltipEl.style.top = `${ev.clientY + 12}px`;
+      const tr = tooltipEl.getBoundingClientRect();
+      let lx = parseFloat(tooltipEl.style.left) || 0, ty = parseFloat(tooltipEl.style.top) || 0;
+      if (lx + tr.width > window.innerWidth - 8) lx = Math.max(8, window.innerWidth - tr.width - 8);
+      if (ty + tr.height > window.innerHeight - 8) ty = Math.max(8, window.innerHeight - tr.height - 8);
+      tooltipEl.style.left = `${lx}px`; tooltipEl.style.top = `${ty}px`; tooltipEl.style.visibility = 'visible';
         tooltipEl.style.display = 'block';
       });
 
@@ -134,7 +144,10 @@
     }
 
     bindTooltip();
-    return { compute, draw };
+    function clear() { infinityPoints = []; if (tooltipEl) tooltipEl.style.display = "none"; }
+
+    return { clear,
+      compute, draw };
   }
 
   window.RetratInfinity = { createInfinityController, chartForAngle };

@@ -1,18 +1,196 @@
 (function () {
-  function compileField(dxExpr, dyExpr, params = {}) {
-    const names = Object.keys(params || {});
-    const values = names.map((k) => Number(params[k]));
-    const fnX = new Function('x', 'y', ...names, `return (${dxExpr});`);
-    const fnY = new Function('x', 'y', ...names, `return (${dyExpr});`);
-    const test = fnX(0.1, -0.2, ...values);
-    const testY = fnY(0.1, -0.2, ...values);
-    if (!Number.isFinite(test) || !Number.isFinite(testY)) {
-      throw new Error('Expressao invalida ou nao numerica.');
+  const ALLOWED_MATH_FUNCS = {
+    sin: Math.sin,
+    cos: Math.cos,
+    tan: Math.tan,
+    asin: Math.asin,
+    acos: Math.acos,
+    atan: Math.atan,
+    atan2: Math.atan2,
+    sinh: Math.sinh,
+    cosh: Math.cosh,
+    tanh: Math.tanh,
+    asinh: Math.asinh,
+    acosh: Math.acosh,
+    atanh: Math.atanh,
+    exp: Math.exp,
+    log: (v) => Math.log(v),
+    log10: Math.log10,
+    log2: Math.log2,
+    sqrt: Math.sqrt,
+    cbrt: Math.cbrt,
+    abs: Math.abs,
+    floor: Math.floor,
+    ceil: Math.ceil,
+    round: Math.round,
+    sign: Math.sign,
+    min: Math.min,
+    max: Math.max,
+    pow: Math.pow
+  };
+
+  function stripStringsAndComments(expr) {
+    return String(expr || '')
+      .replace(/\/\*[\s\S]*?\*\//g, ' ')
+      .replace(/\/\/[^\n]*/g, ' ')
+      .replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g, ' ');
+  }
+
+  function rewriteCaretPower(expr) {
+    const s = String(expr ?? '');
+    let i = 0;
+    function skipWs() { while (i < s.length && /\s/.test(s[i])) i++; }
+    function parseExpr(minPrec = 0) {
+      let left = parseUnary();
+      while (true) {
+        skipWs();
+        const ch = s[i];
+        if (!ch || ch === ')' || ch === ',') break;
+        let op = null, prec = 0;
+        if (ch === '*' || ch === '/' || ch === '%') { op = ch; prec = 3; }
+        else if (ch === '+' || ch === '-') { op = ch; prec = 2; }
+        else break;
+        if (prec < minPrec) break;
+        i += 1;
+        const right = parseExpr(prec + 1);
+        left = `${left} ${op} ${right}`;
+      }
+      return left;
     }
-    return (x, y) => ({ dx: fnX(x, y, ...values), dy: fnY(x, y, ...values) });
+    function parseUnary() {
+      skipWs();
+      if (s[i] === '+' || s[i] === '-') {
+        const op = s[i++];
+        return `${op}${parseUnary()}`;
+      }
+      return parsePower();
+    }
+    function parsePower() {
+      const left = parsePrimary();
+      skipWs();
+      const two = s.slice(i, i + 2);
+      if (two === '**' || s[i] === '^') {
+        i += (two === '**' ? 2 : 1);
+        const right = parseUnary();
+        return `pow(${left},${right})`;
+      }
+      return left;
+    }
+    function parsePrimary() {
+      skipWs();
+      if (s[i] === '(') {
+        i++;
+        const inner = parseExpr(0);
+        skipWs();
+        if (s[i] === ')') i++;
+        return `(${inner})`;
+      }
+      const start = i;
+      if (/[0-9.]/.test(s[i])) {
+        while (i < s.length && /[0-9.eE]/.test(s[i])) {
+          if ((s[i] === 'e' || s[i] === 'E') && (s[i + 1] === '+' || s[i + 1] === '-')) i += 2;
+          else i++;
+        }
+        return s.slice(start, i);
+      }
+      if (/[A-Za-z_$]/.test(s[i])) {
+        while (i < s.length && /[A-Za-z0-9_$.]/.test(s[i])) i++;
+        const ident = s.slice(start, i);
+        skipWs();
+        if (s[i] === '(') {
+          i++;
+          const args = [];
+          skipWs();
+          if (s[i] !== ')') {
+            while (i < s.length) {
+              args.push(parseExpr(0));
+              skipWs();
+              if (s[i] === ',') { i++; continue; }
+              break;
+            }
+          }
+          if (s[i] === ')') i++;
+          return `${ident}(${args.join(',')})`;
+        }
+        return ident;
+      }
+      return s[i++] || '';
+    }
+    const out = parseExpr(0);
+    return i < s.length ? s : out;
+  }
+
+  const RESERVED_PARAMS = new Set([
+    'x', 'y', 't', 'PI', 'pi', 'E', 'in', 'if', 'do', 'for', 'var', 'let',
+    'const', 'new', 'try', 'this', 'return', 'eval', 'arguments', 'NaN', 'Infinity', 'undefined'
+  ]);
+
+  function validateAndNormalizeExpr(rawExpr, paramNames) {
+    const raw = String(rawExpr ?? '').trim();
+    if (!raw) return '0';
+    if (/[\['"`\{\};\\]|\/\*|\/\/|=>/.test(raw)) {
+      const err = new Error('Expressao contem caracteres ou delimitadores nao permitidos.');
+      err.code = 'FORBIDDEN_SYNTAX';
+      throw err;
+    }
+    const allowed = new Set(['x', 'y', 'PI', 'pi', 'E', ...paramNames, ...Object.keys(ALLOWED_MATH_FUNCS)]);
+    const tokens = raw.match(/\b[A-Za-z_][A-Za-z0-9_]*\b/g) || [];
+    for (const tok of tokens) {
+      if (tok === 't' && !paramNames.includes('t')) {
+        const err = new Error('Sistema nao autonomo: variavel t nao suportada no disco de Poincare.');
+        err.code = 'NON_AUTONOMOUS_T';
+        throw err;
+      }
+      if (!allowed.has(tok)) {
+        const err = new Error(`Identificador nao permitido na expressao: ${tok}`);
+        err.code = 'INVALID_IDENTIFIER';
+        throw err;
+      }
+    }
+    let expr = rewriteCaretPower(raw);
+    expr = expr.replace(/\b(PI|pi)\b/g, 'Math.PI').replace(/\bE\b/g, 'Math.E');
+    return expr;
+  }
+
+  function compileField(dxExpr, dyExpr, params = {}) {
+    const rawEntries = Object.entries(params || {});
+    const paramNames = [];
+    const paramValues = [];
+    for (const [k, v] of rawEntries) {
+      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(k) || RESERVED_PARAMS.has(k) || k in ALLOWED_MATH_FUNCS) {
+        throw new Error(`Nome de parametro invalido: ${k}`);
+      }
+      paramNames.push(k);
+      const numVal = Number(v);
+      if (!Number.isFinite(numVal)) {
+        const err = new Error(`Valor de parametro invalido para ${k}`);
+        err.code = 'INVALID_PARAM_VALUE';
+        throw err;
+      }
+      paramValues.push(numVal);
+    }
+    const bodyX = validateAndNormalizeExpr(dxExpr, paramNames);
+    const bodyY = validateAndNormalizeExpr(dyExpr, paramNames);
+    const fnNames = Object.keys(ALLOWED_MATH_FUNCS);
+    const fnVals = fnNames.map((k) => ALLOWED_MATH_FUNCS[k]);
+    const fnX = new Function('x', 'y', ...paramNames, ...fnNames, `"use strict"; return (${bodyX});`);
+    const fnY = new Function('x', 'y', ...paramNames, ...fnNames, `"use strict"; return (${bodyY});`);
+    const probes = [[0.1, -0.2], [-0.35, 0.25]];
+    for (const [px, py] of probes) {
+      const tx = Number(fnX(px, py, ...paramValues, ...fnVals));
+      const ty = Number(fnY(px, py, ...paramValues, ...fnVals));
+      if (!Number.isFinite(tx) || !Number.isFinite(ty)) {
+        throw new Error('Expressao invalida ou nao numerica.');
+      }
+    }
+    return (x, y) => ({
+      dx: Number(fnX(x, y, ...paramValues, ...fnVals)),
+      dy: Number(fnY(x, y, ...paramValues, ...fnVals))
+    });
   }
 
   function toPoincare(x, y) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return { X: 0, Y: 0 };
     const d = Math.hypot(x, y);
     const s = d / (1 + d);
     return d === 0 ? { X: 0, Y: 0 } : { X: (x / d) * s, Y: (y / d) * s };
@@ -34,7 +212,7 @@
 
   function scaledField(fieldFn, x, y, mode) {
     const { dx, dy } = fieldFn(x, y);
-    if (mode !== 'desingularized') return { dx, dy };
+    if (mode !== 'compact' && mode !== 'desingularized') return { dx, dy };
     const factor = 1 + x * x + y * y;
     return { dx: dx * factor, dy: dy * factor };
   }
@@ -51,7 +229,7 @@
   }
 
   function jacobian(fieldFn, x, y) {
-    const h = 1e-5;
+    const h = 1e-5 * Math.max(1, Math.abs(x), Math.abs(y));
     const fxp = fieldFn(x + h, y), fxm = fieldFn(x - h, y);
     const fyp = fieldFn(x, y + h), fym = fieldFn(x, y - h);
     return [
@@ -75,7 +253,7 @@
       return { type: 'saddle', stability: 'unstable', tr, det, disc };
     }
     if (disc < -1e-6) {
-      if (Math.abs(tr) < 1e-4) {
+      if (Math.abs(tr) < 1e-7) {
         return { type: 'center', stability: 'neutral', tr, det, disc };
       }
       return {

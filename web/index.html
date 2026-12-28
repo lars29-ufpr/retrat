@@ -48,6 +48,21 @@
       font-size: 0.9rem;
       outline: none;
     }
+    #singTooltip {
+      position: fixed;
+      pointer-events: none;
+      display: none;
+      z-index: 40;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.4;
+      background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+    }
     #errorMsg {
       color: #f87171;
       font-size: 0.85rem;
@@ -189,9 +204,13 @@
     <button id="drawBtn" class="primary" type="button" data-i18n="draw">Dibuixar</button>
     <button id="guideBtn" type="button" data-i18n="guide">Guia</button>
     <button id="themeBtn" type="button">Escuro</button>
+    <button id="exportPngBtn" type="button">PNG</button>
+    <button id="exportJsonBtn" type="button">JSON</button>
+    <button id="exportCsvBtn" type="button">CSV</button>
     <div id="presetParams" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;"></div>
   </div>
   <div id="errorMsg"></div>
+  <div id="singTooltip" role="status" aria-live="polite"></div>
 
   <aside id="guidePanel" style="display:none;margin:10px 0;padding:12px 14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;color:#0f172a;">
     <strong id="guideTitle"></strong>
@@ -223,6 +242,29 @@
     const drawBtn = document.getElementById('drawBtn');
     const clearBtn = document.getElementById('clearBtn');
     const errorMsg = document.getElementById('errorMsg');
+    const singTooltip = document.getElementById('singTooltip');
+    function formatFieldError(err) {
+      if (err && err.code === 'NON_AUTONOMOUS_T') {
+        const lang = ((typeof langSelect !== 'undefined' && langSelect && langSelect.value) || 'ca').toLowerCase();
+        const map = {
+          'pt-br': 'Sistema não autônomo: variável t não é suportada no disco de Poincaré.',
+          en: 'Non-autonomous system: variable t is not supported on the Poincaré disk.',
+          es: 'Sistema no autónomo: la variable t no está soportada en el disco de Poincaré.',
+          ca: 'Sistema no autònom: la variable t no és compatible amb el disc de Poincaré.',
+          fr: 'Système non autonome : la variable t n’est pas prise en charge sur le disque de Poincaré.',
+          de: 'Nicht-autonomes System: Variable t wird auf der Poincaré-Scheibe nicht unterstützt.',
+          it: 'Sistema non autonomo: la variabile t non è supportata sul disco di Poincaré.',
+          ru: 'Неавтономная система: переменная t не поддерживается на диске Пуанкаре.',
+          bg: 'Неавтономна система: променливата t не се поддържа върху диска на Поанкаре.',
+          uk: 'Неавтономна система: змінна t не підтримується на диску Пуанкаре.',
+          ja: '非自律系：ポアンカレ円板では変数 t はサポートされていません。',
+          'zh-hans': '非自治系统：庞加莱圆盘不支持变量 t。'
+        };
+        return map[lang] || map['pt-br'];
+      }
+      return String((err && err.message) || err || '');
+    }
+
 
     const cx = canvas.width / 2;
     const cy = canvas.height / 2;
@@ -382,9 +424,7 @@
         if (typeof syncGuide === 'function') {
           syncGuide();
         }
-        if (typeof infinityCtrl !== 'undefined' && infinityCtrl?.draw) {
-          infinityCtrl.draw();
-        }
+        
       }
     });
     function applyLang() {
@@ -426,8 +466,8 @@
 
 
     drawBtn.addEventListener('click', () => {
-      if (!compileField(pInput?.value, qInput?.value, getPresetParams())) return;
-      if (seeds.length === 0) {
+      if (!applyCurrentExpressions()) return;
+      if (typeof seeds !== 'undefined' && seeds.length === 0) {
         seeds.push([0.6, 0], [1.2, 0], [2.0, 0], [-0.8, 0.4]);
       }
       render();
@@ -444,6 +484,26 @@
       const raw = lang || 'pt-br';
       const key = raw.toLowerCase();
       return val[raw] || val[key] || val[key.split('-')[0]] || val['pt-br'] || val.en || '';
+    }
+    let lastCompiledEquations = { p: '', q: '' };
+    function applyCurrentExpressions() {
+      const pVal = pInput ? pInput.value : '';
+      const qVal = qInput ? qInput.value : '';
+      try {
+        const compiled = compileField(pVal, qVal, getPresetParams());
+        if (!compiled) return false;
+        field = compiled;
+        if (typeof currentField !== 'undefined') currentField = compiled;
+        lastCompiledEquations = { p: pVal, q: qVal };
+        if (errorMsg) errorMsg.textContent = '';
+        return true;
+      } catch (err) {
+        if (errorMsg) {
+          errorMsg.style.color = '#f87171';
+          errorMsg.textContent = formatFieldError(err);
+        }
+        return false;
+      }
     }
     function getPresetParams() {
       const box = document.getElementById('presetParams');
@@ -498,7 +558,7 @@
               const compiled = compileField(pInput?.value, qInput?.value, getPresetParams());
               if (compiled) { field = compiled; if (typeof currentField !== 'undefined') currentField = compiled; if (errorMsg) errorMsg.textContent = ''; }
             } catch (err) {
-              if (errorMsg) errorMsg.textContent = String(err && err.message || err);
+              if (errorMsg) errorMsg.textContent = formatFieldError(err);
             }
           }
           if (!rafId && typeof render === 'function') {
@@ -547,12 +607,13 @@
         if (qInput && typeof item.q === 'string') qInput.value = item.q;
       }
       syncPresetParams();
+      if (typeof applyCurrentExpressions === 'function') applyCurrentExpressions();
       if (typeof compileField === 'function') {
         try {
           const compiled = compileField(pInput?.value, qInput?.value, getPresetParams());
           if (compiled) { field = compiled; if (errorMsg) errorMsg.textContent = ''; }
         } catch (err) {
-          if (errorMsg) errorMsg.textContent = String(err && err.message || err);
+          if (errorMsg) errorMsg.textContent = formatFieldError(err);
         }
       }
       if (typeof render === 'function') render();
@@ -578,6 +639,18 @@
       const cur = document.documentElement.getAttribute('data-theme') || 'light';
       applyTheme(cur === 'dark' ? 'light' : 'dark');
     });
+    const EXTRA_PRESET_IDS = ['center', 'hopf', 'saddle_node', 'poly_infinity'];
+    if (presetSelect && typeof presets === 'object' && presets) {
+      const existing = new Set(Array.from(presetSelect.options).map((o) => o.value));
+      for (const id of EXTRA_PRESET_IDS) {
+        if (presets[id] && !existing.has(id)) {
+          const opt = document.createElement('option');
+          opt.value = id;
+          opt.textContent = pickLocale(presets[id].label, langSelect?.value || 'ca') || id;
+          presetSelect.appendChild(opt);
+        }
+      }
+    }
     const initItem = presets && presetSelect ? presets[presetSelect.value] : null;
     if (initItem) {
       if (pInput && typeof initItem.p === 'string') pInput.value = initItem.p;
@@ -614,6 +687,51 @@
     });
 
     window.addEventListener('mousemove', (ev) => {
+      if (singTooltip && canvas && typeof getSingularities === 'function') {
+        const rect = canvas.getBoundingClientRect();
+        const inside = ev.clientX >= rect.left && ev.clientX <= rect.right && ev.clientY >= rect.top && ev.clientY <= rect.bottom;
+        if (inside && rect.width > 0 && rect.height > 0) {
+          const sx = (ev.clientX - rect.left) * (canvas.width / rect.width);
+          const sy = (ev.clientY - rect.top) * (canvas.height / rect.height);
+          const zoom = typeof viewZoom !== 'undefined' ? viewZoom : 1;
+          const panX = typeof viewPanX !== 'undefined' ? viewPanX : 0;
+          const panY = typeof viewPanY !== 'undefined' ? viewPanY : 0;
+          const ux = (sx - (canvas.width / 2 + panX)) / zoom + canvas.width / 2;
+            const uy = (sy - (canvas.height / 2 + panY)) / zoom + canvas.height / 2;
+            const isRaw = (modeSelect && modeSelect.value) === 'raw';
+            const scale = Math.min(canvas.width, canvas.height) / 10;
+            const sings = (typeof getSingularities === 'function' ? getSingularities() : []) || [];
+            let best = null, bestDist = 14 / zoom;
+            for (const s of sings) {
+              if (!Number.isFinite(s.x) || !Number.isFinite(s.y)) continue;
+              const pos = isRaw
+                ? { px: canvas.width / 2 + s.x * scale, py: canvas.height / 2 - s.y * scale }
+                : (() => { const p = toPoincare(s.x, s.y); return toCanvas(p.X, p.Y); })();
+              const d = Math.hypot(pos.px - ux, pos.py - uy);
+              if (d < bestDist) { bestDist = d; best = s; }
+            }
+          if (best) {
+            const fmt = (v) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(3) : '—');
+            singTooltip.innerHTML = `<strong>${best.type || 'Equilíbrio'}</strong> (${best.stability || '—'})<br>x=${fmt(best.x)}, y=${fmt(best.y)} · tr=${fmt((best.tr ?? best.trace))} · det=${fmt(best.det)} · Δ=${fmt(best.disc)}`;
+            singTooltip.style.visibility = 'hidden';
+            singTooltip.style.display = 'block';
+            const tipRect = singTooltip.getBoundingClientRect();
+            let left = ev.clientX + 14;
+            let top = ev.clientY + 14;
+            if (left + tipRect.width > window.innerWidth - 8) left = Math.max(8, ev.clientX - tipRect.width - 14);
+            if (top + tipRect.height > window.innerHeight - 8) top = Math.max(8, ev.clientY - tipRect.height - 14);
+            singTooltip.style.left = `${left}px`;
+            singTooltip.style.top = `${top}px`;
+            singTooltip.style.visibility = 'visible';
+            singTooltip.style.display = 'block';
+          } else {
+            singTooltip.style.display = 'none';
+          }
+        } else {
+          singTooltip.style.display = 'none';
+        }
+      }
+
       if (!isPanning) return;
       const dx = ev.clientX - panStartX;
       const dy = ev.clientY - panStartY;
@@ -664,8 +782,11 @@
         render();
         return;
       }
-      const X = (ux - cx) / R;
-      const Y = (cy - uy) / R;
+      const geom = (typeof toCanvas === 'function') ? toCanvas(0, 0) : null;
+      const effR = (geom && typeof geom.radius === 'number' && geom.radius > 0) ? geom.radius : R;
+      const X = (ux - cx) / effR;
+      const Y = (cy - uy) / effR;
+      if (Math.hypot(X, Y) >= 0.9999) return;
       const pt = fromPoincare(X, Y);
       if (!pt) return;
       seeds.push([pt.x, pt.y]);
@@ -685,6 +806,74 @@
 
     try { compileField(pInput?.value, qInput?.value, getPresetParams()); } catch (_) {}
     render();
+
+    function slugPreset() {
+      const val = (presetSelect && presetSelect.value) || 'custom';
+      return String(val).replace(/[^a-z0-9_-]+/gi, '_').toLowerCase();
+    }
+    function triggerDownload(filename, mime, content) {
+      const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    document.getElementById('exportPngBtn')?.addEventListener('click', () => {
+      if (!canvas || typeof canvas.toDataURL !== 'function') return;
+      const temp = document.createElement('canvas');
+      temp.width = canvas.width;
+      temp.height = canvas.height;
+      const tctx = temp.getContext('2d');
+      if (tctx) {
+        const isDark = document.body.classList.contains('dark') || document.documentElement.getAttribute('data-theme') === 'dark';
+        tctx.fillStyle = isDark ? '#0b1120' : '#ffffff';
+        tctx.fillRect(0, 0, temp.width, temp.height);
+        tctx.drawImage(canvas, 0, 0);
+      }
+      const a = document.createElement('a');
+      a.href = (tctx ? temp : canvas).toDataURL('image/png');
+      a.download = `retrat-${slugPreset()}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+    function buildExportPayload() {
+      const params = typeof getPresetParams === 'function' ? getPresetParams() : {};
+      const sings = typeof getSingularities === 'function' ? getSingularities() : [];
+      return {
+        app: 'Retrat',
+        version: '1.0',
+        exportedAt: new Date().toISOString(),
+        preset: presetSelect ? presetSelect.value : 'custom',
+        equations: (lastCompiledEquations && (lastCompiledEquations.p || lastCompiledEquations.q)) ? lastCompiledEquations : { p: pInput ? pInput.value : '', q: qInput ? qInput.value : '' },
+        params,
+        view: {
+          zoom: typeof viewZoom !== 'undefined' ? viewZoom : 1,
+          panX: typeof viewPanX !== 'undefined' ? viewPanX : 0,
+          panY: typeof viewPanY !== 'undefined' ? viewPanY : 0
+        },
+        singularities: sings
+      };
+    }
+    document.getElementById('exportJsonBtn')?.addEventListener('click', () => {
+      const payload = buildExportPayload();
+      triggerDownload(`retrat-${slugPreset()}.json`, 'application/json;charset=utf-8', JSON.stringify(payload, null, 2));
+    });
+    document.getElementById('exportCsvBtn')?.addEventListener('click', () => {
+      const payload = buildExportPayload();
+      const rows = [['x', 'y', 'type', 'stability', 'trace', 'det', 'disc']];
+      for (const s of (payload.singularities || [])) {
+        rows.push([
+          s.x ?? '', s.y ?? '', s.type ?? '', s.stability ?? '',
+          (s.tr ?? s.trace) ?? '', s.det ?? '', s.disc ?? ''
+        ].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','));
+      }
+      triggerDownload(`retrat-${slugPreset()}-singularities.csv`, 'text/csv;charset=utf-8', rows.join('\n'));
+    });
   </script>
 </body>
 </html>

@@ -17,33 +17,22 @@
     };
 
     function drawSingularities() {
-      const { singularities = [] } = getState();
+      const { singularities = [], mode } = getState();
+      const isRaw = mode === 'raw';
       for (const s of singularities) {
-        const { X, Y } = toPoincare(s.x, s.y);
-        const { px, py } = toCanvas(X, Y);
+        if (!Number.isFinite(s.x) || !Number.isFinite(s.y)) continue;
+        const { px, py } = isRaw
+          ? toRawCanvas(s.x, s.y)
+          : (() => { const p = toPoincare(s.x, s.y); return toCanvas(p.X, p.Y); })();
         const fill = colors[s.type] || '#e2e8f0';
         ctx.save();
-        ctx.fillStyle = fill;
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.arc(px, py, 6, 0, Math.PI * 2);
+        ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = fill;
         ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#0f172a';
         ctx.stroke();
-
-        if (s.stability === 'stable') {
-          ctx.beginPath();
-          ctx.arc(px, py, 2.3, 0, Math.PI * 2);
-          ctx.fillStyle = '#f8fafc';
-          ctx.fill();
-        } else if (s.stability === 'unstable' && s.type !== 'saddle') {
-          ctx.setLineDash([2.5, 2]);
-          ctx.strokeStyle = '#f8fafc';
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.arc(px, py, 8.2, 0, Math.PI * 2);
-          ctx.stroke();
-        }
         ctx.restore();
       }
     }
@@ -68,8 +57,7 @@
       let started = false;
       for (let i = 0; i < 900; i++) {
         let px, py;
-        if (isRaw) {
-          if (Math.hypot(x, y) > 25) break;
+        if (isRaw) {if (Math.hypot(x, y) > 25) break;
           ({ px, py } = toRawCanvas(x, y));
         } else {
           const { X, Y } = toPoincare(x, y);
@@ -177,7 +165,8 @@
       }
 
       drawSingularities();
-      if (!isRaw) infinityCtrl?.draw();
+      if (!isRaw) infinityCtrl?.draw?.();
+      else infinityCtrl?.clear?.();
     }
 
     return { drawSingularities, drawOrbit, render };
