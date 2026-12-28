@@ -40,9 +40,12 @@
           const chart = chartForAngle(curr.theta);
           const eps = 1e-2;
           const th1 = curr.theta - eps, th2 = curr.theta + eps;
-          const rawF1 = fieldFn(rProbe * Math.cos(th1), rProbe * Math.sin(th1)), rawF2 = fieldFn(rProbe * Math.cos(th2), rProbe * Math.sin(th2));
-    const f1 = (x, y) => { try { const v = rawF1(x, y); return Number.isFinite(v) ? v : 0; } catch (_) { return 0; } };
-    const f2 = (x, y) => { try { const v = rawF2(x, y); return Number.isFinite(v) ? v : 0; } catch (_) { return 0; } };
+          let f1 = null, f2 = null;
+          try {
+            f1 = fieldFn(rProbe * Math.cos(th1), rProbe * Math.sin(th1));
+            f2 = fieldFn(rProbe * Math.cos(th2), rProbe * Math.sin(th2));
+          } catch (_) { f1 = null; f2 = null; }
+          if (!f1 || !f2 || !Number.isFinite(f1.dx) || !Number.isFinite(f1.dy) || !Number.isFinite(f2.dx) || !Number.isFinite(f2.dy)) continue;
           const t1 = (-f1.dx * Math.sin(th1) + f1.dy * Math.cos(th1)) / rProbe;
           const t2 = (-f2.dx * Math.sin(th2) + f2.dy * Math.cos(th2)) / rProbe;
           const lamT = (t2 - t1) / (2 * eps);
