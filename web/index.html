@@ -712,7 +712,29 @@
             }
           if (best) {
             const fmt = (v) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(3) : '—');
-            singTooltip.innerHTML = `<strong>${best.type || 'Equilíbrio'}</strong> (${best.stability || '—'})<br>x=${fmt(best.x)}, y=${fmt(best.y)} · tr=${fmt((best.tr ?? best.trace))} · det=${fmt(best.det)} · Δ=${fmt(best.disc)}`;
+            const SING_I18N = {
+            type: {
+              saddle:         { 'pt-br': 'sela', es: 'silla', ca: 'sella', en: 'saddle', fr: 'col', de: 'Sattel', it: 'sella', ru: 'седло', bg: 'седло', uk: 'сідло', ja: '鞍点', 'zh-Hans': '鞍点' },
+              node:           { 'pt-br': 'nó', es: 'nodo', ca: 'node', en: 'node', fr: 'nœud', de: 'Knoten', it: 'nodo', ru: 'узел', bg: 'възел', uk: 'вузол', ja: '結節', 'zh-Hans': '节点' },
+              focus:          { 'pt-br': 'foco', es: 'foco', ca: 'focus', en: 'focus', fr: 'foyer', de: 'Strudelpunkt', it: 'fuoco', ru: 'фокус', bg: 'фокус', uk: 'фокус', ja: '焦点', 'zh-Hans': '焦点' },
+              center:         { 'pt-br': 'centro', es: 'centro', ca: 'centre', en: 'center', fr: 'centre', de: 'Zentrum', it: 'centro', ru: 'центр', bg: 'център', uk: 'центр', ja: '中心', 'zh-Hans': '中心' },
+              degenerate:     { 'pt-br': 'degenerado', es: 'degenerado', ca: 'degenerat', en: 'degenerate', fr: 'dégénéré', de: 'entartet', it: 'degenere', ru: 'вырожденный', bg: 'изроден', uk: 'вироджений', ja: '退化', 'zh-Hans': '退化' }
+            },
+            stability: {
+              stable:         { 'pt-br': 'estável', es: 'estable', ca: 'estable', en: 'stable', fr: 'stable', de: 'stabil', it: 'stabile', ru: 'устойчивый', bg: 'устойчив', uk: 'стійкий', ja: '安定', 'zh-Hans': '稳定' },
+              unstable:       { 'pt-br': 'instável', es: 'inestable', ca: 'inestable', en: 'unstable', fr: 'instable', de: 'instabil', it: 'instabile', ru: 'неустойчивый', bg: 'неустойчив', uk: 'нестійкий', ja: '不安定', 'zh-Hans': '不稳定' },
+              neutral:        { 'pt-br': 'neutro', es: 'neutro', ca: 'neutre', en: 'neutral', fr: 'neutre', de: 'neutral', it: 'neutro', ru: 'нейтральный', bg: 'неутрален', uk: 'нейтральний', ja: '中立', 'zh-Hans': '中性' },
+              'non-hyperbolic': { 'pt-br': 'não hiperbólico', es: 'no hiperbólico', ca: 'no hiperbòlic', en: 'non-hyperbolic', fr: 'non hyperbolique', de: 'nicht hyperbolisch', it: 'non iperbolico', ru: 'негиперболический', bg: 'нехиперболичен', uk: 'негіперболічний', ja: '非双曲型', 'zh-Hans': '非双曲' },
+              unknown:        { 'pt-br': 'desconhecido', es: 'desconocido', ca: 'desconegut', en: 'unknown', fr: 'inconnu', de: 'unbekannt', it: 'sconosciuto', ru: 'неизвестно', bg: 'неизвестно', uk: 'невідомо', ja: '不明', 'zh-Hans': '未知' }
+            },
+            fallbackType: { 'pt-br': 'Equilíbrio', es: 'Equilibrio', ca: 'Equilibri', en: 'Equilibrium', fr: 'Équilibre', de: 'Gleichgewicht', it: 'Equilibrio', ru: 'Равновесие', bg: 'Равновесие', uk: 'Рівновага', ja: '平衡点', 'zh-Hans': '平衡点' }
+          };
+          const rawLang = (typeof langSelect !== 'undefined' && langSelect && langSelect.value) || document.documentElement.lang || 'en';
+          const langKey = SING_I18N.type.saddle[rawLang] ? rawLang : (rawLang.toLowerCase().startsWith('zh') ? 'zh-Hans' : (rawLang.toLowerCase().startsWith('pt') ? 'pt-br' : rawLang.split('-')[0].toLowerCase()));
+          const typeLabel = (best.type && SING_I18N.type[best.type]?.[langKey]) || best.type || (SING_I18N.fallbackType[langKey] || 'Equilibrium');
+          const stabLabel = (best.stability && SING_I18N.stability[best.stability]?.[langKey]) || best.stability || '—';
+          const fmtZero = (v) => { const s = fmt(v); return s === '-0.000' ? '0.000' : s; };
+          singTooltip.innerHTML = `<strong>${typeLabel}</strong> (${stabLabel})<br>x=${fmtZero(best.x)}, y=${fmtZero(best.y)} · tr=${fmtZero(best.tr ?? best.trace)} · det=${fmtZero(best.det)} · Δ=${fmtZero(best.disc)}`;
             singTooltip.style.visibility = 'hidden';
             singTooltip.style.display = 'block';
             const tipRect = singTooltip.getBoundingClientRect();
