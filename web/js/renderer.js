@@ -58,8 +58,10 @@
       let prevPx = null, prevPy = null;
       let lastX = null, lastY = null;
       let points = 0;
-      const maxPoints = 4000;
+      const maxIter = isRaw ? 900 : 2400;
+      const maxPoints = isRaw ? 4000 : 8000;
       const maxJumpPx = Math.max(canvas.width, canvas.height) * 0.25;
+      const boundaryR = 0.992;
 
       function emitPoint(px, py, X, Y) {
         if (!Number.isFinite(px) || !Number.isFinite(py)) return false;
@@ -79,7 +81,17 @@
         return points < maxPoints;
       }
 
-      for (let i = 0; i < 900 && points < maxPoints; i++) {
+      function emitBoundaryCap(X, Y) {
+        const rad = Math.hypot(X, Y);
+        if (!Number.isFinite(rad) || rad <= 1e-9) return;
+        const scale = boundaryR / rad;
+        const capX = X * scale;
+        const capY = Y * scale;
+        const c = toCanvas(capX, capY);
+        emitPoint(c.px, c.py, capX, capY);
+      }
+
+      for (let i = 0; i < maxIter && points < maxPoints; i++) {
         if (!Number.isFinite(x) || !Number.isFinite(y)) break;
         if (isRaw) {
           if (Math.hypot(x, y) > 25) break;
@@ -93,13 +105,15 @@
         }
 
         const p0 = toPoincare(x, y);
-        if (!Number.isFinite(p0.X) || !Number.isFinite(p0.Y) || Math.hypot(p0.X, p0.Y) > 0.992) break;
+        const rad0 = Math.hypot(p0.X, p0.Y);
+        if (!Number.isFinite(p0.X) || !Number.isFinite(p0.Y) || rad0 > boundaryR) {
+          if (started && Number.isFinite(p0.X) && Number.isFinite(p0.Y)) emitBoundaryCap(p0.X, p0.Y);
+          break;
+        }
         const c0 = toCanvas(p0.X, p0.Y);
         if (!emitPoint(c0.px, c0.py, p0.X, p0.Y)) break;
 
         const r2 = x * x + y * y;
-        const r = Math.sqrt(r2);
-        const diskFactor = (1 + r) * (1 + r);
         const eff = Math.abs(baseH) * (1 + r2);
         const subSteps = eff > 0.03 ? Math.min(256, Math.ceil(eff / 0.03)) : 1;
         const h = baseH / subSteps;
@@ -119,7 +133,12 @@
 
           const p = toPoincare(x, y);
           const rad = Math.hypot(p.X, p.Y);
-          if (!Number.isFinite(p.X) || !Number.isFinite(p.Y) || rad > 0.992) {
+          if (!Number.isFinite(p.X) || !Number.isFinite(p.Y)) {
+            stopped = true;
+            break;
+          }
+          if (rad > boundaryR) {
+            emitBoundaryCap(p.X, p.Y);
             stopped = true;
             break;
           }
