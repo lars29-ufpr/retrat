@@ -82,8 +82,11 @@
       }
 
       function emitBoundaryCap(X, Y) {
+        if (!started || lastX === null || lastY === null) return;
+        const prevRad = Math.hypot(lastX, lastY);
         const rad = Math.hypot(X, Y);
-        if (!Number.isFinite(rad) || rad <= 1e-9) return;
+        if (!Number.isFinite(rad) || rad <= 1e-9 || prevRad > boundaryR) return;
+        if (rad - prevRad > 0.25) return; // evita tampa falsa após salto grande
         const scale = boundaryR / rad;
         const capX = X * scale;
         const capY = Y * scale;
@@ -107,7 +110,7 @@
         const p0 = toPoincare(x, y);
         const rad0 = Math.hypot(p0.X, p0.Y);
         if (!Number.isFinite(p0.X) || !Number.isFinite(p0.Y) || rad0 > boundaryR) {
-          if (started && Number.isFinite(p0.X) && Number.isFinite(p0.Y)) emitBoundaryCap(p0.X, p0.Y);
+          if (Number.isFinite(p0.X) && Number.isFinite(p0.Y)) emitBoundaryCap(p0.X, p0.Y);
           break;
         }
         const c0 = toCanvas(p0.X, p0.Y);
