@@ -271,6 +271,28 @@
 
 </head>
 <body>
+  <div id="retratIntro" role="dialog" aria-modal="true" aria-label="Retrat">
+    <div id="introAnimStage" class="retrat-intro-stage">
+      <video id="introVideo" src="assets/retrat_intro-v2.mp4" autoplay muted playsinline preload="auto"></video>
+      <div class="retrat-intro-actions">
+        <button id="introSkipBtn" class="retrat-intro-btn secondary" type="button">Pular</button>
+      </div>
+    </div>
+    <div id="introCreditsStage" class="retrat-intro-stage">
+      <h2 data-intro="credits-title" style="margin:0;letter-spacing:.12em;">RETRAT</h2>
+      <div class="retrat-intro-card">
+        <p data-intro="credits-lead"></p>
+        <p data-intro="credits-how"></p>
+        <p data-intro="credits-author"></p>
+        <p data-intro="credits-inst"></p>
+        <p data-intro="credits-ref"></p>
+      </div>
+      <div class="retrat-intro-actions">
+        <button id="introEnterBtn" class="retrat-intro-btn" type="button">Entrar no Retrat</button>
+      </div>
+    </div>
+  </div>
+
   <div style="display:flex;align-items:center;gap:10px;">
     <h1>RETRAT</h1>
     <select id="langSelect" aria-label="Idioma" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:4px 8px;">
@@ -1002,27 +1024,6 @@
     });
   </script>
 
-  <div id="retratIntro" role="dialog" aria-modal="true" aria-label="Retrat">
-    <div id="introAnimStage" class="retrat-intro-stage">
-      <video id="introVideo" src="assets/retrat_intro-v2.mp4" autoplay muted playsinline preload="auto"></video>
-      <div class="retrat-intro-actions">
-        <button id="introSkipBtn" class="retrat-intro-btn secondary" type="button">Pular</button>
-      </div>
-    </div>
-    <div id="introCreditsStage" class="retrat-intro-stage">
-      <h2 data-intro="credits-title" style="margin:0;letter-spacing:.12em;">RETRAT</h2>
-      <div class="retrat-intro-card">
-        <p data-intro="credits-lead"></p>
-        <p data-intro="credits-how"></p>
-        <p data-intro="credits-author"></p>
-        <p data-intro="credits-inst"></p>
-        <p data-intro="credits-ref"></p>
-      </div>
-      <div class="retrat-intro-actions">
-        <button id="introEnterBtn" class="retrat-intro-btn" type="button">Entrar no Retrat</button>
-      </div>
-    </div>
-  </div>
   <script src="js/intro.js"></script>
   <script>
     window.addEventListener('DOMContentLoaded', function () {
