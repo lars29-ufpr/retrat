@@ -81,27 +81,39 @@
         }
         prevPx = px; prevPy = py;
 
-        let h = baseH;
         let subSteps = 1;
+        let h = baseH;
         if (!isRaw) {
           const r2 = x * x + y * y;
           const factor = 1 + r2;
+          const maxEff = 0.05;
           const eff = Math.abs(baseH) * factor;
-          if (eff > 0.08) {
-            subSteps = Math.min(16, Math.ceil(eff / 0.08));
+          if (eff > maxEff) {
+            subSteps = Math.min(128, Math.ceil(eff / maxEff));
             h = baseH / subSteps;
           }
         }
 
         let exploded = false;
         for (let s = 0; s < subSteps; s++) {
-          const nxt = rk4Step(field, x, y, h, mode);
+          const r2Now = x * x + y * y;
+          const stepH = (!isRaw && Math.abs(h) * (1 + r2Now) > 0.08)
+            ? Math.sign(h) * (0.08 / (1 + r2Now))
+            : h;
+          const nxt = rk4Step(field, x, y, stepH, mode);
           if (!Number.isFinite(nxt.x) || !Number.isFinite(nxt.y) || Math.hypot(nxt.x, nxt.y) > 1e4) {
             exploded = true;
             break;
           }
           x = nxt.x;
           y = nxt.y;
+          if (!isRaw) {
+            const { X, Y } = toPoincare(x, y);
+            if (!Number.isFinite(X) || !Number.isFinite(Y) || Math.hypot(X, Y) > 0.992) {
+              exploded = true;
+              break;
+            }
+          }
         }
         if (exploded) break;
       }
