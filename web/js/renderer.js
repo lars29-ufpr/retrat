@@ -56,21 +56,13 @@
       ctx.beginPath();
       let started = false;
       let prevPx = null, prevPy = null;
-      const maxJumpPx = Math.max(canvas.width, canvas.height) * 0.35;
+      let lastX = null, lastY = null;
+      let points = 0;
+      const maxPoints = 4000;
+      const maxJumpPx = Math.max(canvas.width, canvas.height) * 0.25;
 
-      for (let i = 0; i < 900; i++) {
-        if (!Number.isFinite(x) || !Number.isFinite(y)) break;
-        let px, py;
-        if (isRaw) {
-          if (Math.hypot(x, y) > 25) break;
-          ({ px, py } = toRawCanvas(x, y));
-        } else {
-          const { X, Y } = toPoincare(x, y);
-          if (!Number.isFinite(X) || !Number.isFinite(Y) || Math.hypot(X, Y) > 0.992) break;
-          ({ px, py } = toCanvas(X, Y));
-        }
-        if (!Number.isFinite(px) || !Number.isFinite(py)) break;
-
+      function emitPoint(px, py, X, Y) {
+        if (!Number.isFinite(px) || !Number.isFinite(py)) return false;
         if (!started) {
           ctx.moveTo(px, py);
           started = true;
@@ -79,43 +71,67 @@
         } else {
           ctx.lineTo(px, py);
         }
-        prevPx = px; prevPy = py;
+        prevPx = px;
+        prevPy = py;
+        lastX = X;
+        lastY = Y;
+        points += 1;
+        return points < maxPoints;
+      }
 
-        let subSteps = 1;
-        let h = baseH;
-        if (!isRaw) {
-          const r2 = x * x + y * y;
-          const factor = 1 + r2;
-          const maxEff = 0.05;
-          const eff = Math.abs(baseH) * factor;
-          if (eff > maxEff) {
-            subSteps = Math.min(128, Math.ceil(eff / maxEff));
-            h = baseH / subSteps;
-          }
+      for (let i = 0; i < 900 && points < maxPoints; i++) {
+        if (!Number.isFinite(x) || !Number.isFinite(y)) break;
+        if (isRaw) {
+          if (Math.hypot(x, y) > 25) break;
+          const { px, py } = toRawCanvas(x, y);
+          if (!emitPoint(px, py, x, y)) break;
+          const nxt = rk4Step(field, x, y, baseH, mode);
+          if (!Number.isFinite(nxt.x) || !Number.isFinite(nxt.y) || Math.hypot(nxt.x, nxt.y) > 1e4) break;
+          x = nxt.x;
+          y = nxt.y;
+          continue;
         }
 
-        let exploded = false;
+        const p0 = toPoincare(x, y);
+        if (!Number.isFinite(p0.X) || !Number.isFinite(p0.Y) || Math.hypot(p0.X, p0.Y) > 0.992) break;
+        const c0 = toCanvas(p0.X, p0.Y);
+        if (!emitPoint(c0.px, c0.py, p0.X, p0.Y)) break;
+
+        const r2 = x * x + y * y;
+        const r = Math.sqrt(r2);
+        const diskFactor = (1 + r) * (1 + r);
+        const eff = Math.abs(baseH) * (1 + r2);
+        const subSteps = eff > 0.03 ? Math.min(256, Math.ceil(eff / 0.03)) : 1;
+        const h = baseH / subSteps;
+
+        let stopped = false;
         for (let s = 0; s < subSteps; s++) {
           const r2Now = x * x + y * y;
-          const stepH = (!isRaw && Math.abs(h) * (1 + r2Now) > 0.08)
-            ? Math.sign(h) * (0.08 / (1 + r2Now))
-            : h;
+          const maxStep = 0.04 / Math.max(1, 1 + r2Now);
+          const stepH = Math.abs(h) > maxStep ? Math.sign(h) * maxStep : h;
           const nxt = rk4Step(field, x, y, stepH, mode);
           if (!Number.isFinite(nxt.x) || !Number.isFinite(nxt.y) || Math.hypot(nxt.x, nxt.y) > 1e4) {
-            exploded = true;
+            stopped = true;
             break;
           }
           x = nxt.x;
           y = nxt.y;
-          if (!isRaw) {
-            const { X, Y } = toPoincare(x, y);
-            if (!Number.isFinite(X) || !Number.isFinite(Y) || Math.hypot(X, Y) > 0.992) {
-              exploded = true;
+
+          const p = toPoincare(x, y);
+          const rad = Math.hypot(p.X, p.Y);
+          if (!Number.isFinite(p.X) || !Number.isFinite(p.Y) || rad > 0.992) {
+            stopped = true;
+            break;
+          }
+          if (lastX === null || Math.hypot(p.X - lastX, p.Y - lastY) >= 0.004 * (1 - Math.min(0.95, rad * 0.7))) {
+            const c = toCanvas(p.X, p.Y);
+            if (!emitPoint(c.px, c.py, p.X, p.Y)) {
+              stopped = true;
               break;
             }
           }
         }
-        if (exploded) break;
+        if (stopped) break;
       }
       ctx.stroke();
     }
