@@ -947,15 +947,15 @@
   <div id="retratIntro" role="dialog" aria-modal="true" aria-label="Retrat">
     <div id="introAnimStage" class="retrat-intro-stage">
       <h2>RETRAT</h2>
-      <p>Disco de Poincaré — animação inicial</p>
+      <p data-intro="anim-sub">Disco de Poincaré — animação inicial</p>
       <div class="retrat-intro-actions">
         <button id="introSkipBtn" class="retrat-intro-btn secondary" type="button">Pular</button>
       </div>
     </div>
     <div id="introCreditsStage" class="retrat-intro-stage">
       <h2>RETRAT</h2>
-      <p>Retratos de fase no disco de Poincaré para campos polinomiais planos.</p>
-      <p style="opacity:.8;font-size:.95rem;">Departamento de Matemática — UFPR · Luiz Antonio Ribeiro de Santana</p>
+      <p data-intro="credits-desc">Retratos de fase no disco de Poincaré para campos polinomiais planos.</p>
+      <p data-intro="credits-meta" style="opacity:.8;font-size:.95rem;">Departamento de Matemática — UFPR · Luiz Antonio Ribeiro de Santana</p>
       <div class="retrat-intro-actions">
         <button id="introEnterBtn" class="retrat-intro-btn" type="button">Entrar</button>
       </div>
@@ -964,10 +964,12 @@
   <script src="js/intro.js"></script>
   <script>
     window.addEventListener('DOMContentLoaded', function () {
-      window.RetratIntro?.initRetratIntro({
+      const intro = window.RetratIntro?.initRetratIntro({
         fadeMs: 650,
-        animDurationMs: 4200
+        animDurationMs: 4200,
+        getLang: () => document.getElementById('langSelect')?.value || 'pt-br'
       });
+      document.getElementById('langSelect')?.addEventListener('change', () => intro?.applyLang());
     });
   </script>
 
