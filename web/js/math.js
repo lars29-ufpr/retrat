@@ -37,20 +37,79 @@
   }
 
   function rewriteCaretPower(expr) {
-    let s = String(expr ?? '');
-    // 1. Expoente negativo simples colado em ^: x^-2 -> x^(-2)
-    s = s.replace(/\^-\s*(\d+(?:\.\d+)?)/g, '^(-$1)');
-    // 2. Potências com ^ da direita para a esquerda
-    let prev = '';
-    const atomRe = '(?:Math\.[A-Za-z0-9_]+\([^()]*\)|[A-Za-z_][A-Za-z0-9_]*\([^()]*\)|\([^()]*\)|\d+(?:\.\d+)?|[A-Za-z_][A-Za-z0-9_]*)';
-    const powRe = new RegExp(`(${atomRe})\s*\^\s*(${atomRe})`);
-    while (s !== prev) {
-      prev = s;
-      s = s.replace(powRe, '($1**$2)');
+    const s = String(expr ?? '');
+    let i = 0;
+    function skipWs() { while (i < s.length && /\s/.test(s[i])) i++; }
+    function parseExpr(minPrec = 0) {
+      let left = parseUnary();
+      while (true) {
+        skipWs();
+        const ch = s[i];
+        if (!ch || ch === ')' || ch === ',') break;
+        const two = s.slice(i, i + 2);
+        let op = null, prec = 0, rightAssoc = false;
+        if (two === '**') { op = '**'; prec = 4; rightAssoc = true; }
+        else if (ch === '^') { op = '^'; prec = 4; rightAssoc = true; }
+        else if (ch === '*' || ch === '/' || ch === '%') { op = ch; prec = 3; }
+        else if (ch === '+' || ch === '-') { op = ch; prec = 2; }
+        else break;
+        if (prec < minPrec) break;
+        i += op.length;
+        const right = parseExpr(rightAssoc ? prec : prec + 1);
+        left = (op === '^' || op === '**') ? `pow(${left},${right})` : `${left} ${op} ${right}`;
+      }
+      return left;
     }
-    // 3. Sinal unário antes de potência sem parênteses externos: -x**2 -> -(x**2)
-    s = s.replace(/(^|[\(,+\-*/=<>?:])\s*-\s*(\([^()]+\*\*[^()]+\))/g, '$1-($2)');
-    return s;
+    function parseUnary() {
+      skipWs();
+      if (s[i] === '+' || s[i] === '-') {
+        const op = s[i++];
+        return `${op}${parseUnary()}`;
+      }
+      return parsePrimary();
+    }
+    function parsePrimary() {
+      skipWs();
+      if (s[i] === '(') {
+        i++;
+        const inner = parseExpr(0);
+        skipWs();
+        if (s[i] === ')') i++;
+        return `(${inner})`;
+      }
+      const start = i;
+      if (/[0-9.]/.test(s[i])) {
+        while (i < s.length && /[0-9.eE]/.test(s[i])) {
+          if ((s[i] === 'e' || s[i] === 'E') && (s[i + 1] === '+' || s[i + 1] === '-')) i += 2;
+          else i++;
+        }
+        return s.slice(start, i);
+      }
+      if (/[A-Za-z_$]/.test(s[i])) {
+        while (i < s.length && /[A-Za-z0-9_$.]/.test(s[i])) i++;
+        const ident = s.slice(start, i);
+        skipWs();
+        if (s[i] === '(') {
+          i++;
+          const args = [];
+          skipWs();
+          if (s[i] !== ')') {
+            while (i < s.length) {
+              args.push(parseExpr(0));
+              skipWs();
+              if (s[i] === ',') { i++; continue; }
+              break;
+            }
+          }
+          if (s[i] === ')') i++;
+          return `${ident}(${args.join(',')})`;
+        }
+        return ident;
+      }
+      return s[i++] || '';
+    }
+    const out = parseExpr(0);
+    return i < s.length ? s : out;
   }
 
   const RESERVED_PARAMS = new Set([
