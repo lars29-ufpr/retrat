@@ -7,7 +7,7 @@
     return 'V2';
   }
 
-  function createInfinityController({ canvas, ctx, getField, toCanvas, tooltipEl }) {
+  function createInfinityController({ canvas, ctx, getField, toCanvas, tooltipEl, getViewTransform, getLang }) {
     let infinityPoints = [];
 
     function compute() {
@@ -78,10 +78,22 @@
       canvas.addEventListener('mousemove', (ev) => {
         if (infinityPoints.length === 0) return;
         const rect = canvas.getBoundingClientRect();
-        const mx = ev.clientX - rect.left;
-        const my = ev.clientY - rect.top;
+        const sx = rect.width ? (canvas.width / rect.width) : 1;
+        const sy = rect.height ? (canvas.height / rect.height) : 1;
+        const cxv = (ev.clientX - rect.left) * sx;
+        const cyv = (ev.clientY - rect.top) * sy;
+        const vt = (typeof getViewTransform === 'function')
+          ? getViewTransform()
+          : { zoom: 1, panX: 0, panY: 0 };
+        const zoom = vt.zoom || 1;
+        const panX = vt.panX || 0;
+        const panY = vt.panY || 0;
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const mx = (cxv - cx - panX) / zoom + cx;
+        const my = (cyv - cy - panY) / zoom + cy;
         let hit = null;
-        let best = 12;
+        let best = 14 / zoom;
         for (const pt of infinityPoints) {
           const d = Math.hypot(mx - pt.px, my - pt.py);
           if (d < best) { best = d; hit = pt; }
@@ -90,10 +102,24 @@
           tooltipEl.style.display = 'none';
           return;
         }
+        const lang = (typeof getLang === 'function') ? getLang() : (document.documentElement.lang || 'pt-br');
+        const labels = {
+          'pt-br':   ['possível degenerada / linha', 'atrativa na borda', 'repulsora na borda'],
+          'en':      ['possible degenerate / line', 'attracting on boundary', 'repelling on boundary'],
+          'es':      ['posible degenerada / línea', 'atractiva en el borde', 'repulsora en el borde'],
+          'ca':      ['possible degenerada / línia', 'atractiva a la vora', 'repulsora a la vora'],
+          'fr':      ['possible dégénérée / ligne', 'attractrice au bord', 'répulsive au bord'],
+          'de':      ['möglicherweise entartet / Linie', 'anziehend am Rand', 'abstoßend am Rand'],
+          'it':      ['possibile degenere / retta', 'attrattiva sul bordo', 'repulsiva sul bordo'],
+          'ru':      ['возможна вырожденность / линия', 'притягивающая на границе', 'отталкивающая на границе'],
+          'bg':      ['възможно израждане / линия', 'привличаща на границата', 'отблъскваща на границата'],
+          'uk':      ['можливе виродження / лінія', 'притягувальна на межі', 'відштовхувальна на межі'],
+          'ja':      ['退化・直線の可能性', '境界で吸引', '境界で反発'],
+          'zh-Hans': ['可能退化/直线', '边界吸引', '边界排斥']
+        };
+        const tri = labels[lang] || labels['en'];
         const deg = ((hit.theta * 180 / Math.PI) % 360).toFixed(1);
-        const kind = Math.abs(hit.lamT) < 0.05
-          ? 'possível degenerada / linha'
-          : (hit.lamT < 0 ? 'atrativa na borda' : 'repulsora na borda');
+        const kind = Math.abs(hit.lamT) < 0.05 ? tri[0] : (hit.lamT < 0 ? tri[1] : tri[2]);
         tooltipEl.innerHTML =
           `<strong>∞ (${hit.chart})</strong> · θ = ${deg}°<br>` +
           `λ_borda ≈ ${hit.lamT.toFixed(3)} (${kind})`;

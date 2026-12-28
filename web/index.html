@@ -135,6 +135,14 @@
       color: var(--text) !important;
     }
     #guideEq { color: var(--accent) !important; }
+    button#drawBtn.primary { background: #dc2626; color: #ffffff; border-color: #b91c1c; }
+    button#drawBtn.primary:hover { background: #b91c1c; }
+    body.dark button#drawBtn.primary { background: #ef4444; color: #ffffff; border-color: #dc2626; }
+    body.dark button#drawBtn.primary:hover { background: #dc2626; }
+    button#clearBtn { background: #eab308; color: #0f172a; border-color: #ca8a04; font-weight: 600; }
+    button#clearBtn:hover { background: #ca8a04; }
+    body.dark button#clearBtn { background: #f59e0b; color: #0f172a; border-color: #d97706; }
+    body.dark button#clearBtn:hover { background: #d97706; }
     #guideRef { color: var(--muted) !important; }
     canvas#poincare {
       background: var(--surface);
@@ -302,10 +310,25 @@
       scaledField,
       rk4Step,
       jacobian,
+      analyzePoint,
       classifyPoint,
       newtonZero,
       findSingularities
     } = window.RetratMath;
+    let lastSingularitiesField = null;
+    let currentSingularities = [];
+    function getSingularities() {
+      if (!field) return [];
+      if (field !== lastSingularitiesField) {
+        lastSingularitiesField = field;
+        try {
+          currentSingularities = findSingularities(field) || [];
+        } catch (_) {
+          currentSingularities = [];
+        }
+      }
+      return currentSingularities;
+    }
     function toCanvas(X, Y) {
       return toPoincareCanvas(X, Y, canvas.width, canvas.height);
     }
@@ -316,6 +339,12 @@
       getField: () => field,
       toCanvas,
       tooltipEl: document.getElementById('infTooltip'),
+      getViewTransform: () => ({
+        zoom: typeof viewZoom !== 'undefined' ? viewZoom : 1,
+        panX: typeof viewPanX !== 'undefined' ? viewPanX : 0,
+        panY: typeof viewPanY !== 'undefined' ? viewPanY : 0,
+      }),
+      getLang: () => (typeof langSelect !== 'undefined' && langSelect?.value) ? langSelect.value : 'pt-br',
     });
     const i18nCtrl = window.RetratI18n.createI18nController({
       translations: i18n,
@@ -370,7 +399,7 @@
         mode: modeSelect ? modeSelect.value : 'desingularized',
         stepSize: (typeof stepInput !== 'undefined' && stepInput ? parseFloat(stepInput.value) || 0.02 : 0.02),
         orbits: seeds.map(([x, y]) => ({ x, y })),
-        singularities: []
+        singularities: getSingularities()
       }),
       toPoincare,
       toCanvas,

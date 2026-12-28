@@ -60,45 +60,101 @@
     ];
   }
 
-  function classifyPoint(fieldFn, x, y) {
+  function analyzePoint(fieldFn, x, y) {
     const [[a, b], [c, d]] = jacobian(fieldFn, x, y);
     const tr = a + d;
     const det = a * d - b * c;
     const disc = tr * tr - 4 * det;
-    if (Math.abs(det) < 1e-5) return 'degenerate';
-    if (det < 0) return 'saddle';
-    if (disc < -1e-6) return Math.abs(tr) < 1e-4 ? 'center' : 'focus';
-    return 'node';
+    if (!Number.isFinite(tr) || !Number.isFinite(det) || !Number.isFinite(disc)) {
+      return { type: 'degenerate', stability: 'unknown', tr, det, disc };
+    }
+    if (Math.abs(det) < 1e-6) {
+      return { type: 'degenerate', stability: 'non-hyperbolic', tr, det, disc };
+    }
+    if (det < 0) {
+      return { type: 'saddle', stability: 'unstable', tr, det, disc };
+    }
+    if (disc < -1e-6) {
+      if (Math.abs(tr) < 1e-4) {
+        return { type: 'center', stability: 'neutral', tr, det, disc };
+      }
+      return {
+        type: 'focus',
+        stability: tr < 0 ? 'stable' : 'unstable',
+        tr,
+        det,
+        disc
+      };
+    }
+    return {
+      type: 'node',
+      stability: Math.abs(tr) < 1e-6 ? 'neutral' : (tr < 0 ? 'stable' : 'unstable'),
+      tr,
+      det,
+      disc
+    };
+  }
+
+  function classifyPoint(fieldFn, x, y) {
+    return analyzePoint(fieldFn, x, y).type;
   }
 
   function newtonZero(fieldFn, x0, y0) {
     let x = x0, y = y0;
-    for (let iter = 0; iter < 15; iter++) {
+    for (let iter = 0; iter < 25; iter++) {
       const f = fieldFn(x, y);
+      if (!Number.isFinite(f.dx) || !Number.isFinite(f.dy)) {
+        return { x, y, ok: false };
+      }
       const nrm = Math.hypot(f.dx, f.dy);
-      if (nrm < 1e-8) return { x, y, ok: true };
+      if (nrm < 1e-9) return { x, y, ok: true };
       const [[a, b], [c, d]] = jacobian(fieldFn, x, y);
       const det = a * d - b * c;
-      if (Math.abs(det) < 1e-10) break;
+      if (!Number.isFinite(det) || Math.abs(det) < 1e-11) break;
       const dx = (d * f.dx - b * f.dy) / det;
       const dy = (-c * f.dx + a * f.dy) / det;
-      x -= dx;
-      y -= dy;
-      if (Math.hypot(dx, dy) < 1e-9) break;
+      if (!Number.isFinite(dx) || !Number.isFinite(dy)) break;
+      let alpha = 1;
+      let accepted = false;
+      for (let k = 0; k < 5; k++) {
+        const nx = x - alpha * dx;
+        const ny = y - alpha * dy;
+        const nf = fieldFn(nx, ny);
+        if (Number.isFinite(nf.dx) && Number.isFinite(nf.dy) && Math.hypot(nf.dx, nf.dy) < nrm) {
+          x = nx; y = ny; accepted = true; break;
+        }
+        alpha *= 0.5;
+      }
+      if (!accepted) break;
+      if (Math.hypot(alpha * dx, alpha * dy) < 1e-10) break;
     }
     const f = fieldFn(x, y);
-    return { x, y, ok: Math.hypot(f.dx, f.dy) < 1e-5 };
+    return {
+      x, y,
+      ok: Number.isFinite(f.dx) && Number.isFinite(f.dy) && Math.hypot(f.dx, f.dy) < 1e-6
+    };
   }
 
   function findSingularities(fieldFn) {
     const found = [];
-    const grid = [-6, -3, -1.5, -0.7, 0, 0.7, 1.5, 3, 6];
+    const grid = [-6, -4, -2.5, -1.5, -0.7, -0.25, 0, 0.25, 0.7, 1.5, 2.5, 4, 6];
     for (const gx of grid) {
       for (const gy of grid) {
         const res = newtonZero(fieldFn, gx, gy);
         if (!res.ok) continue;
-        if (!found.some((p) => Math.hypot(p.x - res.x, p.y - res.y) < 0.08)) {
-          found.push({ x: res.x, y: res.y, type: classifyPoint(fieldFn, res.x, res.y) });
+        if (!Number.isFinite(res.x) || !Number.isFinite(res.y)) continue;
+        if (Math.abs(res.x) > 1e3 || Math.abs(res.y) > 1e3) continue;
+        if (!found.some((pt) => Math.hypot(pt.x - res.x, pt.y - res.y) < 1e-3)) {
+          const info = analyzePoint(fieldFn, res.x, res.y);
+          found.push({
+            x: res.x,
+            y: res.y,
+            type: info.type,
+            stability: info.stability,
+            tr: info.tr,
+            det: info.det,
+            disc: info.disc
+          });
         }
       }
     }
@@ -113,6 +169,7 @@
     scaledField,
     rk4Step,
     jacobian,
+    analyzePoint,
     classifyPoint,
     newtonZero,
     findSingularities
