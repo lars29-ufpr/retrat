@@ -1031,7 +1031,7 @@
       const intro = window.RetratIntro?.initRetratIntro({
         fadeMs: 650,
         fallbackMs: 15000,
-        getLang: () => document.getElementById('langSelect')?.value || 'pt-br'
+        getLang: () => document.getElementById('langSelect')?.dataset.userSelected === '1' ? document.getElementById('langSelect')?.value : ''
       });
       document.getElementById('langSelect')?.addEventListener('change', () => intro?.applyLang());
     });
