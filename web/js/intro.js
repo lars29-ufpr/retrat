@@ -4,11 +4,11 @@
       skip: 'Pular',
       soundOn: 'Ativar som',
       soundOff: 'Silenciar',
-      creditsTitle: 'RETRAT',
-      creditsLead: 'Laboratório interativo de retratos de fase no disco de Poincaré para campos polinomiais planos, no ecossistema suite-edo ao lado de dfieldX, pplaneX e dplane.',
-      creditsHow: 'Clique no disco para semear órbitas (t > 0 em azul, t < 0 em rosa), inspecione pontos no infinito e alterne entre Poincaré (suave) e Plano (x, y).',
+      creditsTitle: 'RETRAT (Encerrado)',
+      creditsLead: 'Encerramento: projeto encerrado em dezembro de 2026 em decorrência do lançamento do P4 v9.2.2 (Rust/WebAssembly, LGPL-3.0-or-later), que cobre o escopo completo no navegador.',
+      creditsHow: 'Este protótipo permanece preservado apenas como registro histórico e não receberá novas funcionalidades.',
       creditsAuthor: 'Autoria: Prof. Dr. Luiz Antonio Ribeiro de Santana — Departamento de Matemática (DMAT), Universidade Federal do Paraná (UFPR).',
-      creditsInst: 'Agradecimentos: ao Prof. Dr. Alex Carlucci Rezende (DM-UFSCar) pelo diálogo e aos autores do P4 (J.C. Artés, P. De Maesschalck, F. Dumortier, C. Herssens, J. Llibre, O. Saleta, J. Torregrosa — LGPL-3.0-or-later, preservando LICENSE e COPYING.LESSER), além do padrão de créditos do dplane.',
+      creditsInst: 'Agradecimentos: ao Prof. Dr. Alex Carlucci Rezende (DM-UFSCar) pelo diálogo e aos autores do P4 (J.C. Artés, P. De Maesschalck, F. Dumortier, C. Herssens, J. Llibre, O. Saleta, J. Torregrosa), preservando LICENSE e COPYING.LESSER.',
       creditsRef: 'Base teórica: compactificação de Poincaré, cartas locais (U1, U2, V1, V2) e análise qualitativa no infinito.',
       enter: 'Entrar no Retrat'
     },
@@ -16,11 +16,11 @@
       skip: 'Skip',
       soundOn: 'Enable sound',
       soundOff: 'Mute',
-      creditsTitle: 'RETRAT',
-      creditsLead: 'Interactive phase-portrait laboratory on the Poincaré disk for planar polynomial vector fields, part of the suite-edo ecosystem alongside dfieldX, pplaneX, and dplane.',
-      creditsHow: 'Click the disk to seed orbits (t > 0 in blue, t < 0 in pink), inspect points at infinity, and switch between Poincaré (smooth) and Plane (x, y).',
+      creditsTitle: 'RETRAT (Concluded)',
+      creditsLead: 'Status: project concluded in December 2026 following the release of P4 v9.2.2 (Rust/WebAssembly, LGPL-3.0-or-later), which covers full browser-based qualitative analysis.',
+      creditsHow: 'This prototype remains preserved as a historical snapshot and will not receive new features.',
       creditsAuthor: 'Author: Prof. Dr. Luiz Antonio Ribeiro de Santana — Department of Mathematics (DMAT), Federal University of Paraná (UFPR).',
-      creditsInst: 'Acknowledgments: to Prof. Dr. Alex Carlucci Rezende (DM-UFSCar) for dialogue and to the authors of P4 (J.C. Artés, P. De Maesschalck, F. Dumortier, C. Herssens, J. Llibre, O. Saleta, J. Torregrosa — LGPL-3.0-or-later, preserving LICENSE and COPYING.LESSER), as well as the dplane credits style.',
+      creditsInst: 'Acknowledgments: to Prof. Dr. Alex Carlucci Rezende (DM-UFSCar) for dialogue and to the authors of P4 (J.C. Artés, P. De Maesschalck, F. Dumortier, C. Herssens, J. Llibre, O. Saleta, J. Torregrosa), preserving LICENSE and COPYING.LESSER.',
       creditsRef: 'Theoretical basis: Poincaré compactification, local charts (U1, U2, V1, V2), and qualitative dynamics at infinity.',
       enter: 'Enter Retrat'
     },
@@ -28,11 +28,11 @@
       skip: 'Omet',
       soundOn: 'Activa el so',
       soundOff: 'Silencia',
-      creditsTitle: 'RETRAT',
-      creditsLead: 'Laboratori interactiu de retrats de fase al disc de Poincaré per a camps vectorials polinòmics plans, dins l’ecosistema suite-edo amb dfieldX, pplaneX i dplane.',
-      creditsHow: 'Clica al disc per afegir òrbites (t > 0 en blau, t < 0 en rosa), explora els punts a l’infinit i alterna entre Poincaré (suau) i Pla (x, y).',
+      creditsTitle: 'RETRAT (Tancat)',
+      creditsLead: 'Estat: projecte tancat el desembre de 2026 arran del llançament de P4 v9.2.2 (Rust/WebAssembly, LGPL-3.0-or-later), que cobreix l’abast complet al navegador.',
+      creditsHow: 'Aquest prototip es conserva únicament com a registre històric i no rebrà noves funcionalitats.',
       creditsAuthor: 'Autoria: Prof. Dr. Luiz Antonio Ribeiro de Santana — Departament de Matemàtica (DMAT), Universitat Federal del Paraná (UFPR).',
-      creditsInst: 'Agraïments: al Prof. Dr. Alex Carlucci Rezende (DM-UFSCar) pel diàleg i als autors de P4 (J.C. Artés, P. De Maesschalck, F. Dumortier, C. Herssens, J. Llibre, O. Saleta, J. Torregrosa — LGPL-3.0-or-later, preservant LICENSE i COPYING.LESSER), a més de l’estil de crèdits de dplane.',
+      creditsInst: 'Agraïments: al Prof. Dr. Alex Carlucci Rezende (DM-UFSCar) pel diàleg i als autors de P4 (J.C. Artés, P. De Maesschalck, F. Dumortier, C. Herssens, J. Llibre, O. Saleta, J. Torregrosa), preservant LICENSE i COPYING.LESSER.',
       creditsRef: 'Base teòrica: compactificació de Poincaré, cartes locals (U1, U2, V1, V2) i anàlisi qualitativa a l’infinit.',
       enter: 'Entrar a Retrat'
     },
@@ -40,11 +40,11 @@
       skip: 'Saltar',
       soundOn: 'Activar sonido',
       soundOff: 'Silenciar',
-      creditsTitle: 'RETRAT',
-      creditsLead: 'Laboratorio interactivo de retratos de fase en el disco de Poincaré para campos vectoriales polinómicos planos, en el ecosistema suite-edo junto a dfieldX, pplaneX y dplane.',
-      creditsHow: 'Haz clic en el disco para sembrar órbitas (t > 0 en azul, t < 0 en rosa), inspecciona puntos en el infinito y alterna entre Poincaré (suave) y Plano (x, y).',
+      creditsTitle: 'RETRAT (Cerrado)',
+      creditsLead: 'Estado: proyecto cerrado en diciembre de 2026 tras el lanzamiento de P4 v9.2.2 (Rust/WebAssembly, LGPL-3.0-or-later), que cubre el alcance completo en el navegador.',
+      creditsHow: 'Este prototipo se conserva únicamente como registro histórico y no recibirá nuevas funcionalidades.',
       creditsAuthor: 'Autoría: Prof. Dr. Luiz Antonio Ribeiro de Santana — Departamento de Matemática (DMAT), Universidad Federal de Paraná (UFPR).',
-      creditsInst: 'Agradecimientos: al Prof. Dr. Alex Carlucci Rezende (DM-UFSCar) por el diálogo y a los autores de P4 (J.C. Artés, P. De Maesschalck, F. Dumortier, C. Herssens, J. Llibre, O. Saleta, J. Torregrosa — LGPL-3.0-or-later, conservando LICENSE y COPYING.LESSER), además del estilo de créditos de dplane.',
+      creditsInst: 'Agradecimientos: al Prof. Dr. Alex Carlucci Rezende (DM-UFSCar) por el diálogo y a los autores de P4 (J.C. Artés, P. De Maesschalck, F. Dumortier, C. Herssens, J. Llibre, O. Saleta, J. Torregrosa), conservando LICENSE y COPYING.LESSER.',
       creditsRef: 'Base teórica: compactificación de Poincaré, cartas locales (U1, U2, V1, V2) y análisis cualitativo en el infinito.',
       enter: 'Entrar en Retrat'
     }
@@ -116,10 +116,10 @@
       const box = overlay.querySelector('[data-intro-links]');
       if (!box) return;
       const links = Array.isArray(options.links) && options.links.length ? options.links : [
+        { label: 'P4 (Web)', href: 'https://oscarsaleta.github.io/P4/' },
         { label: 'DMAT — UFPR', href: 'http://www.mat.ufpr.br/departamento/index.html' },
         { label: 'UFPR', href: 'https://ufpr.br/' },
-        { label: 'Suíte EDO', href: 'https://lars29-ufpr.github.io/suite-edo/' },
-        { label: 'P4 (Web)', href: 'https://oscarsaleta.github.io/P4/' }
+        { label: 'Suíte EDO', href: 'https://lars29-ufpr.github.io/suite-edo/' }
       ];
       box.replaceChildren(...links.map((item) => {
         const a = document.createElement('a');
