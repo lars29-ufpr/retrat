@@ -68,9 +68,7 @@
       let started = false;
       for (let i = 0; i < 900; i++) {
         let px, py;
-        if (isRaw) {
-      if (typeof infinityCtrl !== 'undefined' && infinityCtrl && typeof infinityCtrl.clear === 'function') infinityCtrl.clear();
-          if (Math.hypot(x, y) > 25) break;
+        if (isRaw) {if (Math.hypot(x, y) > 25) break;
           ({ px, py } = toRawCanvas(x, y));
         } else {
           const { X, Y } = toPoincare(x, y);
