@@ -362,7 +362,7 @@ if (typeof window !== "undefined" && window.RetratPresets && window.RetratPreset
         bg: "Квадратично поле за проверка на крайни особености и границата на Поанкаре.",
         uk: "Квадратичне поле для перевірки скінченних особливостей і межі диска Пуанкаре.",
         ja: "有限およびポアンカレ境界の特異点検出を検証する2次ベクトル場です。",
-        "zh-Hans": "用于检验有限奇点与庞加莱边界奇点检测及的二次向量场。"
+        "zh-Hans": "用于检验有限奇点与庞加莱边界奇点检测的二次向量场。"
       },
       ref: "Dumortier, Llibre & Artés (2006), Qualitative Theory of Planar Differential Systems"
     }

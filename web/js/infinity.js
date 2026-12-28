@@ -124,8 +124,14 @@
         tooltipEl.innerHTML =
           `<strong>∞ (${hit.chart})</strong> · θ = ${deg}°<br>` +
           `λ_borda ≈ ${hit.lamT.toFixed(3)} (${kind})`;
-        tooltipEl.style.left = `${ev.clientX + 12}px`;
+        tooltipEl.style.visibility = 'hidden'; tooltipEl.style.display = 'block';
+      tooltipEl.style.left = `${ev.clientX + 12}px`;
         tooltipEl.style.top = `${ev.clientY + 12}px`;
+      const tr = tooltipEl.getBoundingClientRect();
+      let lx = parseFloat(tooltipEl.style.left) || 0, ty = parseFloat(tooltipEl.style.top) || 0;
+      if (lx + tr.width > window.innerWidth - 8) lx = Math.max(8, window.innerWidth - tr.width - 8);
+      if (ty + tr.height > window.innerHeight - 8) ty = Math.max(8, window.innerHeight - tr.height - 8);
+      tooltipEl.style.left = `${lx}px`; tooltipEl.style.top = `${ty}px`; tooltipEl.style.visibility = 'visible';
         tooltipEl.style.display = 'block';
       });
 

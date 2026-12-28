@@ -37,62 +37,20 @@
   }
 
   function rewriteCaretPower(expr) {
-    let out = '';
-    let i = 0;
-    const n = expr.length;
-    function readAtomBackward(s, endIdx) {
-      let idx = endIdx;
-      while (idx >= 0 && /\s/.test(s[idx])) idx--;
-      if (idx < 0) return null;
-      if (s[idx] === ')') {
-        let depth = 0, start = idx;
-        while (start >= 0) {
-          if (s[start] === ')') depth++;
-          else if (s[start] === '(' && --depth === 0) break;
-          start--;
-        }
-        if (depth !== 0) return null;
-        let fnStart = start - 1;
-        while (fnStart >= 0 && /[A-Za-z0-9_$]/.test(s[fnStart])) fnStart--;
-        fnStart++;
-        let uIdx = fnStart - 1;
-        while (uIdx >= 0 && /\s/.test(s[uIdx])) uIdx--;
-        if (uIdx >= 0 && (s[uIdx] === '-' || s[uIdx] === '+' || s[uIdx] === '!')) {
-          let prev = uIdx - 1;
-          while (prev >= 0 && /\s/.test(s[prev])) prev--;
-          if (prev < 0 || /[(+\-*/^,?:=!<>&|]/.test(s[prev])) {
-            return { start: uIdx, end: idx + 1, text: s.slice(uIdx, idx + 1), hasUnary: true };
-          }
-        }
-        return { start: fnStart, end: idx + 1, text: s.slice(fnStart, idx + 1), hasUnary: false };
-      }
-      if (/[A-Za-z0-9_$.]/.test(s[idx])) {
-        let start = idx;
-        while (start >= 0 && /[A-Za-z0-9_$.]/.test(s[start])) start--;
-        start++;
-        let uIdx = start - 1;
-        while (uIdx >= 0 && /\s/.test(s[uIdx])) uIdx--;
-        if (uIdx >= 0 && (s[uIdx] === '-' || s[uIdx] === '+' || s[uIdx] === '!')) {
-          let prev = uIdx - 1;
-          while (prev >= 0 && /\s/.test(s[prev])) prev--;
-          if (prev < 0 || /[(+\-*/^,?:=!<>&|]/.test(s[prev])) {
-            return { start: uIdx, end: idx + 1, text: s.slice(uIdx, idx + 1), hasUnary: true };
-          }
-        }
-        return { start, end: idx + 1, text: s.slice(start, idx + 1), hasUnary: false };
-      }
-      return null;
+    let s = String(expr ?? '');
+    // 1. Expoente negativo simples colado em ^: x^-2 -> x^(-2)
+    s = s.replace(/\^-\s*(\d+(?:\.\d+)?)/g, '^(-$1)');
+    // 2. Potências com ^ da direita para a esquerda
+    let prev = '';
+    const atomRe = '(?:Math\.[A-Za-z0-9_]+\([^()]*\)|[A-Za-z_][A-Za-z0-9_]*\([^()]*\)|\([^()]*\)|\d+(?:\.\d+)?|[A-Za-z_][A-Za-z0-9_]*)';
+    const powRe = new RegExp(`(${atomRe})\s*\^\s*(${atomRe})`);
+    while (s !== prev) {
+      prev = s;
+      s = s.replace(powRe, '($1**$2)');
     }
-    while (i < n) {
-      if (expr[i] === '^') {
-        const atom = readAtomBackward(out, out.length - 1);
-        out = atom ? out.slice(0, atom.start) + `${atom.hasUnary ? `(${atom.text})` : atom.text}**` : out + '**';
-        i += 1;
-      } else {
-        out += expr[i++];
-      }
-    }
-    return out;
+    // 3. Sinal unário antes de potência sem parênteses externos: -x**2 -> -(x**2)
+    s = s.replace(/(^|[\(,+\-*/=<>?:])\s*-\s*(\([^()]+\*\*[^()]+\))/g, '$1-($2)');
+    return s;
   }
 
   const RESERVED_PARAMS = new Set([

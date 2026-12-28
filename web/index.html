@@ -603,6 +603,7 @@
       if (!open) syncGuide();
     });
     presetSelect?.addEventListener('change', () => {
+      applyCurrentExpressions();
       const item = presets[presetSelect.value];
       if (item) {
         if (pInput && typeof item.p === 'string') pInput.value = item.p;
