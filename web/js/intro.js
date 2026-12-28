@@ -5,10 +5,10 @@
       soundOn: 'Ativar som',
       soundOff: 'Silenciar',
       creditsTitle: 'RETRAT',
-      creditsLead: 'Laboratório interativo de retratos de fase no disco de Poincaré para sistemas polinomiais bidimensionais.',
+      creditsLead: 'Laboratório interativo de retratos de fase no disco de Poincaré para sistemas polinomiais bidimensionais, parte do ecossistema suite-edo ao lado de dfieldX, pplaneX e dplane.',
       creditsHow: 'Clique no disco para semear órbitas (t > 0 em azul, t < 0 em rosa), inspecione pontos no infinito e alterne entre Poincaré (suave) e Plano (x, y).',
-      creditsAuthor: 'Autoria: Luiz Antonio Ribeiro de Santana',
-      creditsInst: 'Departamento de Matemática (DMAT) — Universidade Federal do Paraná (UFPR)',
+      creditsAuthor: 'Autoria: Prof. Dr. Luiz Antonio Ribeiro de Santana — Departamento de Matemática (DMAT), Universidade Federal do Paraná (UFPR).',
+      creditsInst: 'Agradecimentos: referência ao P4-7.0.1 (GSD-UAB, LGPL-3.0 / GPL-3.0, preservando LICENSE e COPYING.LESSER), ao padrão de créditos do dplane e aos colegas do DMAT/UFPR (Prof. Dr. José Renato Ramos Barbosa e Profa. Dra. Elizabeth Wegner Karas).',
       creditsRef: 'Base teórica: compactificação de Poincaré, cartas locais (U1, U2, V1, V2) e análise qualitativa no infinito.',
       enter: 'Entrar no Retrat'
     },
@@ -17,10 +17,10 @@
       soundOn: 'Enable sound',
       soundOff: 'Mute',
       creditsTitle: 'RETRAT',
-      creditsLead: 'Interactive phase-portrait laboratory on the Poincaré disk for two-dimensional polynomial systems.',
+      creditsLead: 'Interactive phase-portrait laboratory on the Poincaré disk for two-dimensional polynomial systems, part of the suite-edo ecosystem alongside dfieldX, pplaneX, and dplane.',
       creditsHow: 'Click the disk to seed orbits (t > 0 in blue, t < 0 in pink), inspect points at infinity, and switch between Poincaré (smooth) and Plane (x, y).',
-      creditsAuthor: 'Author: Luiz Antonio Ribeiro de Santana',
-      creditsInst: 'Department of Mathematics (DMAT) — Federal University of Paraná (UFPR)',
+      creditsAuthor: 'Author: Prof. Dr. Luiz Antonio Ribeiro de Santana — Department of Mathematics (DMAT), Federal University of Paraná (UFPR).',
+      creditsInst: 'Acknowledgments: reference to P4-7.0.1 (GSD-UAB, LGPL-3.0 / GPL-3.0, preserving LICENSE and COPYING.LESSER), the dplane credits style, and DMAT/UFPR colleagues (Prof. Dr. José Renato Ramos Barbosa and Prof. Dr. Elizabeth Wegner Karas).',
       creditsRef: 'Theoretical basis: Poincaré compactification, local charts (U1, U2, V1, V2), and qualitative dynamics at infinity.',
       enter: 'Enter Retrat'
     },
@@ -29,10 +29,10 @@
       soundOn: 'Activa el so',
       soundOff: 'Silencia',
       creditsTitle: 'RETRAT',
-      creditsLead: 'Laboratori interactiu de retrats de fase al disc de Poincaré per a sistemes polinòmics bidimensionals.',
+      creditsLead: 'Laboratori interactiu de retrats de fase al disc de Poincaré per a sistemes polinòmics bidimensionals, dins l’ecosistema suite-edo amb dfieldX, pplaneX i dplane.',
       creditsHow: 'Clica al disc per afegir òrbites (t > 0 en blau, t < 0 en rosa), explora els punts a l’infinit i alterna entre Poincaré (suau) i Pla (x, y).',
-      creditsAuthor: 'Autoria: Luiz Antonio Ribeiro de Santana',
-      creditsInst: 'Departament de Matemàtica (DMAT) — Universitat Federal del Paraná (UFPR)',
+      creditsAuthor: 'Autoria: Prof. Dr. Luiz Antonio Ribeiro de Santana — Departament de Matemàtica (DMAT), Universitat Federal del Paraná (UFPR).',
+      creditsInst: 'Agraïments: referència a P4-7.0.1 (GSD-UAB, LGPL-3.0 / GPL-3.0, preservant LICENSE i COPYING.LESSER), a l’estil de crèdits de dplane i als companys del DMAT/UFPR (Prof. Dr. José Renato Ramos Barbosa i Profa. Dra. Elizabeth Wegner Karas).',
       creditsRef: 'Base teòrica: compactificació de Poincaré, cartes locals (U1, U2, V1, V2) i anàlisi qualitativa a l’infinit.',
       enter: 'Entrar a Retrat'
     },
@@ -41,11 +41,11 @@
       soundOn: 'Activar sonido',
       soundOff: 'Silenciar',
       creditsTitle: 'RETRAT',
-      creditsLead: 'Laboratorio interactivo de retratos de fase en el disco de Poincaré para sistemas polinómicos bidimensionales.',
+      creditsLead: 'Laboratorio interactivo de retratos de fase en el disco de Poincaré para sistemas polinómicos bidimensionales, dentro del ecosistema suite-edo junto a dfieldX, pplaneX y dplane.',
       creditsHow: 'Haz clic en el disco para sembrar órbitas (t > 0 en azul, t < 0 en rosa), inspecciona puntos en el infinito y alterna entre Poincaré (suave) y Plano (x, y).',
-      creditsAuthor: 'Autoría: Luiz Antonio Ribeiro de Santana',
-      creditsInst: 'Departamento de Matemática (DMAT) — Universidad Federal de Paraná (UFPR)',
-      creditsRef: 'Base teórica: compactación de Poincaré, cartas locales (U1, U2, V1, V2) y análisis cualitativo en el infinito.',
+      creditsAuthor: 'Autoría: Prof. Dr. Luiz Antonio Ribeiro de Santana — Departamento de Matemática (DMAT), Universidad Federal de Paraná (UFPR).',
+      creditsInst: 'Agradecimientos: referencia a P4-7.0.1 (GSD-UAB, LGPL-3.0 / GPL-3.0, conservando LICENSE y COPYING.LESSER), al estilo de créditos de dplane y a los colegas del DMAT/UFPR (Prof. Dr. José Renato Ramos Barbosa y Prof. Dr. Elizabeth Wegner Karas).',
+      creditsRef: 'Base teórica: compactificación de Poincaré, cartas locales (U1, U2, V1, V2) y análisis cualitativo en el infinito.',
       enter: 'Entrar en Retrat'
     }
   };
@@ -92,11 +92,28 @@
 
     function syncSoundLabel() {
       if (!btnSound || !video) return;
-      const explicitLang = typeof options.getLang === 'function' ? options.getLang() : '';
-      const lang = explicitLang || detectBrowserLang();
-      const s = getStrings(lang);
+      const lang = typeof options.getLang === 'function' ? options.getLang() : '';
+      const s = getStrings(lang || detectBrowserLang());
       btnSound.textContent = video.muted ? s.soundOn : s.soundOff;
       btnSound.setAttribute('aria-pressed', String(!video.muted));
+    }
+
+    function renderLinks() {
+      const box = overlay.querySelector('[data-intro-links]');
+      if (!box) return;
+      const links = Array.isArray(options.links) && options.links.length ? options.links : [
+        { label: 'DMAT — UFPR', href: 'http://www.mat.ufpr.br/departamento/index.html' },
+        { label: 'UFPR', href: 'https://ufpr.br/' },
+        { label: 'Suíte EDO', href: 'https://lars29-ufpr.github.io/suite-edo/' }
+      ];
+      box.replaceChildren(...links.map((item) => {
+        const a = document.createElement('a');
+        a.href = item.href;
+        a.textContent = item.label;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        return a;
+      }));
     }
 
     function toggleSound() {
@@ -115,7 +132,8 @@
     }
 
     function applyLang() {
-      const lang = typeof options.getLang === 'function' ? options.getLang() : 'pt-br';
+      const explicitLang = typeof options.getLang === 'function' ? options.getLang() : '';
+      const lang = explicitLang || detectBrowserLang();
       const s = getStrings(lang);
       const map = {
         'credits-title': s.creditsTitle,
@@ -131,6 +149,7 @@
       }
       if (btnSkip) btnSkip.textContent = s.skip;
       if (btnEnter) btnEnter.textContent = s.enter;
+      renderLinks();
       syncSoundLabel();
     }
 
@@ -184,12 +203,18 @@
     btnSkip?.addEventListener('click', showCreditsNow);
     btnEnter?.addEventListener('click', enterApp);
     btnSound?.addEventListener('click', toggleSound);
+    overlay.addEventListener('pointerdown', () => {
+      if (!video || !video.muted) return;
+      video.muted = false;
+      const p = video.play?.();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+      syncSoundLabel();
+    }, { once: true });
     document.addEventListener('keydown', onKeyDown);
 
     if (video) {
       video.addEventListener('ended', showCredits, { once: true });
       video.addEventListener('error', showCredits, { once: true });
-      // Tenta reproduzir com som; se o navegador bloquear, cai para muted sem travar
       video.muted = false;
       const playWithSound = video.play?.();
       if (playWithSound && typeof playWithSound.catch === 'function') {
