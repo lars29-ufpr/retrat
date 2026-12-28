@@ -165,6 +165,52 @@
       border-radius: 12px;
     }
   </style>
+
+  <style id="retrat-intro-style">
+    #retratIntro {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #0b1120;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      transition: opacity 650ms ease;
+    }
+    #retratIntro.is-fading { opacity: 0; pointer-events: none; }
+    #retratIntro.is-done { display: none; }
+    .retrat-intro-stage {
+      display: none;
+      width: min(760px, 92vw);
+      text-align: center;
+      padding: 28px;
+    }
+    .retrat-intro-stage.is-active { display: block; }
+    .retrat-intro-actions {
+      margin-top: 22px;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .retrat-intro-btn {
+      background: #2563eb;
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .retrat-intro-btn.secondary {
+      background: transparent;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+    }
+  </style>
+
 </head>
 <body>
   <div style="display:flex;align-items:center;gap:10px;">
@@ -897,5 +943,33 @@
       triggerDownload(`retrat-${slugPreset()}-singularities.csv`, 'text/csv;charset=utf-8', rows.join('\n'));
     });
   </script>
+
+  <div id="retratIntro" role="dialog" aria-modal="true" aria-label="Retrat">
+    <div id="introAnimStage" class="retrat-intro-stage">
+      <h2>RETRAT</h2>
+      <p>Disco de Poincaré — animação inicial</p>
+      <div class="retrat-intro-actions">
+        <button id="introSkipBtn" class="retrat-intro-btn secondary" type="button">Pular</button>
+      </div>
+    </div>
+    <div id="introCreditsStage" class="retrat-intro-stage">
+      <h2>RETRAT</h2>
+      <p>Retratos de fase no disco de Poincaré para campos polinomiais planos.</p>
+      <p style="opacity:.8;font-size:.95rem;">Departamento de Matemática — UFPR · Luiz Antonio Ribeiro de Santana</p>
+      <div class="retrat-intro-actions">
+        <button id="introEnterBtn" class="retrat-intro-btn" type="button">Entrar</button>
+      </div>
+    </div>
+  </div>
+  <script src="js/intro.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      window.RetratIntro?.initRetratIntro({
+        fadeMs: 650,
+        animDurationMs: 4200
+      });
+    });
+  </script>
+
 </body>
 </html>
