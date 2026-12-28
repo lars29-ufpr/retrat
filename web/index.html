@@ -946,18 +946,24 @@
 
   <div id="retratIntro" role="dialog" aria-modal="true" aria-label="Retrat">
     <div id="introAnimStage" class="retrat-intro-stage">
-      <h2>RETRAT</h2>
-      <p data-intro="anim-sub">Disco de Poincaré — animação inicial</p>
+      <h2 data-intro="anim-title" style="margin:0;letter-spacing:.12em;">RETRAT</h2>
+      <p data-intro="anim-sub" style="margin:6px 0 0;color:#cbd5e1;">Compactificação de Poincaré para campos polinomiais planos</p>
+      <canvas id="introCanvas"></canvas>
       <div class="retrat-intro-actions">
         <button id="introSkipBtn" class="retrat-intro-btn secondary" type="button">Pular</button>
       </div>
     </div>
     <div id="introCreditsStage" class="retrat-intro-stage">
-      <h2>RETRAT</h2>
-      <p data-intro="credits-desc">Retratos de fase no disco de Poincaré para campos polinomiais planos.</p>
-      <p data-intro="credits-meta" style="opacity:.8;font-size:.95rem;">Departamento de Matemática — UFPR · Luiz Antonio Ribeiro de Santana</p>
+      <h2 data-intro="credits-title" style="margin:0;letter-spacing:.12em;">RETRAT</h2>
+      <div class="retrat-intro-card">
+        <p data-intro="credits-lead"></p>
+        <p data-intro="credits-how"></p>
+        <p data-intro="credits-author"></p>
+        <p data-intro="credits-inst"></p>
+        <p data-intro="credits-ref"></p>
+      </div>
       <div class="retrat-intro-actions">
-        <button id="introEnterBtn" class="retrat-intro-btn" type="button">Entrar</button>
+        <button id="introEnterBtn" class="retrat-intro-btn" type="button">Entrar no Retrat</button>
       </div>
     </div>
   </div>
