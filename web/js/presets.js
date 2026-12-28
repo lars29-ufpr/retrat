@@ -116,7 +116,7 @@
 if (typeof window !== "undefined" && window.RetratPresets && window.RetratPresets.PRESETS) {
   Object.assign(window.RetratPresets.PRESETS, {
     artes_fam4: {
-      p: "y",
+      id: "artes_fam4", mode: "compact", p: "y",
       params: { d: { min: -1, max: 1, step: 0.05, value: 0.2 } },
       q: "d - 0.6*x - 0.15*y + 0.4*x*x + 0.2*x*y - 0.1*y*y",
       label: {
@@ -150,9 +150,9 @@ if (typeof window !== "undefined" && window.RetratPresets && window.RetratPreset
       ref: "Artes, Cairo & Llibre (2025), doi:10.1007/s12346-025-01227-9"
     },
     rayleigh_2026: {
-      params: { eps: { min: 0, max: 2, step: 0.05, value: 0.4 } },
-      p: "y - eps*(y*y*y/3 - y)",
-      q: "-x",
+      id: "rayleigh_2026", mode: "compact", params: { eps: { min: 0, max: 2, step: 0.05, value: 0.4 } },
+      p: "y",
+      q: "-x - eps*(y^3/3 - y)",
       label: {
         ca: "Oscil·lador de Rayleigh",
         "pt-br": "Oscilador de Rayleigh",
@@ -181,7 +181,7 @@ if (typeof window !== "undefined" && window.RetratPresets && window.RetratPreset
         ja: "ポアンカレ円板上でファン・デル・ポール系と直接比較するための系。リミットサイクルと無限遠の力学を観察できます。",
         "zh-Hans": "在庞加莱圆盘上与范德波尔系统直接对比，展示极限环及无穷远处的动力学行为。"
       },
-      ref: "Llibre, Oliveira et al. (2026) / P4 benchmark"
+      ref: "Rayleigh (1877) / Liénard–Rayleigh planar form"
     }
   });
 }
@@ -189,7 +189,7 @@ if (typeof window !== "undefined" && window.RetratPresets && window.RetratPreset
 if (typeof window !== "undefined" && window.RetratPresets && window.RetratPresets.PRESETS) {
   Object.assign(window.RetratPresets.PRESETS, {
     rezende_snsn: {
-      params: { mu: { min: -1, max: 1, step: 0.05, value: 0 } },
+      id: "rezende_snsn", mode: "compact", params: { mu: { min: -1, max: 1, step: 0.05, value: 0 } },
       p: "x*x + 0.5*x*y - 0.3*y*y",
       q: "y - 0.4*x*x + 0.2*x*y + 0.3*y*y + mu",
       label: {
@@ -249,7 +249,7 @@ if (typeof window !== "undefined" && window.RetratPresets && window.RetratPreset
         en: "Conservative equilibrium with zero trace and positive determinant; on the Poincaré disk finite orbits are closed loops and infinity is invariant.",
         fr: "Équilibre conservatif à trace nulle et déterminant positif ; sur le disque de Poincaré les orbites finies sont fermées et l’infini est invariant.",
         de: "Konservatives Gleichgewicht mit Spur null und positiver Determinante; auf der Poincaré-Scheibe sind endliche Orbits geschlossen und Unendlich ist invariant.",
-        it: "Equilibrio conservativo con traccia nulla e determinante positivo; sul disco di Poincaré le orbite finite sono chiuse e l’infinito è invariant.",
+        it: "Equilibrio conservativo con traccia nulla e determinante positivo; sul disco di Poincaré le orbite finite sono chiuse e l’infinito è invariante.",
         ru: "Консервативное равновесие с нулевым следом и положительным определителем; на диске Пуанкаре конечные орбиты замкнуты, а бесконечность инвариантна.",
         bg: "Консервативно равновесие с нулева следа и положителен детерминант; върху диска на Поанкаре крайните орбити са затворени и безкрайността е инвариантна.",
         uk: "Консервативна рівновага з нульовим слідом і додатним визначником; на диску Пуанкаре скінченні орбіти замкнені, а нескінченність інваріантна.",
@@ -354,7 +354,7 @@ if (typeof window !== "undefined" && window.RetratPresets && window.RetratPreset
         ca: "Camp quadràtic complexificat que posa a prova la detecció de singularitats finites i a la frontera del disc de Poincaré.",
         "pt-br": "Campo quadrático que estressa a detecção de singularidades finitas e na fronteira do disco de Poincaré.",
         es: "Campo cuadrático que estresa la detección de singularidades finitas y en el borde de Poincaré.",
-        en: "Quadratic field stressing finite and Poincaré-boundary singularity detection and tooltips.",
+        en: "Quadratic field stressing finite and Poincaré-boundary singularity detection.",
         fr: "Champ quadratique sollicitant la détection des singularités finies et au bord de Poincaré.",
         de: "Quadratisches Feld zur Prüfung endlicher Singularitäten und des Poincaré-Rands.",
         it: "Campo quadratico che sollecita singolarità finite e bordo di Poincaré.",

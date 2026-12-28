@@ -95,12 +95,21 @@
     return out;
   }
 
+  const RESERVED_PARAMS = new Set([
+    'x', 'y', 't', 'PI', 'pi', 'E', 'in', 'if', 'do', 'for', 'var', 'let',
+    'const', 'new', 'try', 'this', 'return', 'eval', 'arguments', 'NaN', 'Infinity', 'undefined'
+  ]);
+
   function validateAndNormalizeExpr(rawExpr, paramNames) {
     const raw = String(rawExpr ?? '').trim();
     if (!raw) return '0';
-    const clean = stripStringsAndComments(raw);
-    const allowed = new Set(['x', 'y', 'PI', 'E', ...paramNames, ...Object.keys(ALLOWED_MATH_FUNCS)]);
-    const tokens = clean.match(/\b[A-Za-z_][A-Za-z0-9_]*\b/g) || [];
+    if (/[\['"`\{\};\\]|\/\*|\/\/|=>/.test(raw)) {
+      const err = new Error('Expressao contem caracteres ou delimitadores nao permitidos.');
+      err.code = 'FORBIDDEN_SYNTAX';
+      throw err;
+    }
+    const allowed = new Set(['x', 'y', 'PI', 'pi', 'E', ...paramNames, ...Object.keys(ALLOWED_MATH_FUNCS)]);
+    const tokens = raw.match(/\b[A-Za-z_][A-Za-z0-9_]*\b/g) || [];
     for (const tok of tokens) {
       if (tok === 't' && !paramNames.includes('t')) {
         const err = new Error('Sistema nao autonomo: variavel t nao suportada no disco de Poincare.');
@@ -108,11 +117,13 @@
         throw err;
       }
       if (!allowed.has(tok)) {
-        throw new Error(`Identificador nao permitido na expressao: ${tok}`);
+        const err = new Error(`Identificador nao permitido na expressao: ${tok}`);
+        err.code = 'INVALID_IDENTIFIER';
+        throw err;
       }
     }
     let expr = rewriteCaretPower(raw);
-    expr = expr.replace(/\bPI\b/gi, 'Math.PI').replace(/\bE\b/g, 'Math.E');
+    expr = expr.replace(/\b(PI|pi)\b/g, 'Math.PI').replace(/\bE\b/g, 'Math.E');
     return expr;
   }
 
@@ -121,11 +132,17 @@
     const paramNames = [];
     const paramValues = [];
     for (const [k, v] of rawEntries) {
-      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(k) || k === 'x' || k === 'y' || k === 't' || k in ALLOWED_MATH_FUNCS) {
+      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(k) || RESERVED_PARAMS.has(k) || k in ALLOWED_MATH_FUNCS) {
         throw new Error(`Nome de parametro invalido: ${k}`);
       }
       paramNames.push(k);
-      paramValues.push(Number(v));
+      const numVal = Number(v);
+      if (!Number.isFinite(numVal)) {
+        const err = new Error(`Valor de parametro invalido para ${k}`);
+        err.code = 'INVALID_PARAM_VALUE';
+        throw err;
+      }
+      paramValues.push(numVal);
     }
     const bodyX = validateAndNormalizeExpr(dxExpr, paramNames);
     const bodyY = validateAndNormalizeExpr(dyExpr, paramNames);
@@ -148,6 +165,7 @@
   }
 
   function toPoincare(x, y) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return { X: 0, Y: 0 };
     const d = Math.hypot(x, y);
     const s = d / (1 + d);
     return d === 0 ? { X: 0, Y: 0 } : { X: (x / d) * s, Y: (y / d) * s };
@@ -169,7 +187,7 @@
 
   function scaledField(fieldFn, x, y, mode) {
     const { dx, dy } = fieldFn(x, y);
-    if (mode !== 'desingularized') return { dx, dy };
+    if (mode !== 'compact' && mode !== 'desingularized') return { dx, dy };
     const factor = 1 + x * x + y * y;
     return { dx: dx * factor, dy: dy * factor };
   }
@@ -186,7 +204,7 @@
   }
 
   function jacobian(fieldFn, x, y) {
-    const h = 1e-5;
+    const h = 1e-5 * Math.max(1, Math.abs(x), Math.abs(y));
     const fxp = fieldFn(x + h, y), fxm = fieldFn(x - h, y);
     const fyp = fieldFn(x, y + h), fym = fieldFn(x, y - h);
     return [
@@ -210,7 +228,7 @@
       return { type: 'saddle', stability: 'unstable', tr, det, disc };
     }
     if (disc < -1e-6) {
-      if (Math.abs(tr) < 1e-4) {
+      if (Math.abs(tr) < 1e-7) {
         return { type: 'center', stability: 'neutral', tr, det, disc };
       }
       return {

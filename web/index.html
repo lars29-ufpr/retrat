@@ -245,7 +245,7 @@
     const singTooltip = document.getElementById('singTooltip');
     function formatFieldError(err) {
       if (err && err.code === 'NON_AUTONOMOUS_T') {
-        const lang = (typeof currentLang === 'string' ? currentLang : 'pt-br').toLowerCase();
+        const lang = ((typeof langSelect !== 'undefined' && langSelect && langSelect.value) || 'ca').toLowerCase();
         const map = {
           'pt-br': 'Sistema não autônomo: variável t não é suportada no disco de Poincaré.',
           en: 'Non-autonomous system: variable t is not supported on the Poincaré disk.',
@@ -468,8 +468,8 @@
 
 
     drawBtn.addEventListener('click', () => {
-      if (!compileField(pInput?.value, qInput?.value, getPresetParams())) return;
-      if (seeds.length === 0) {
+      if (!applyCurrentExpressions()) return;
+      if (typeof seeds !== 'undefined' && seeds.length === 0) {
         seeds.push([0.6, 0], [1.2, 0], [2.0, 0], [-0.8, 0.4]);
       }
       render();
@@ -486,6 +486,26 @@
       const raw = lang || 'pt-br';
       const key = raw.toLowerCase();
       return val[raw] || val[key] || val[key.split('-')[0]] || val['pt-br'] || val.en || '';
+    }
+    let lastCompiledEquations = { p: '', q: '' };
+    function applyCurrentExpressions() {
+      const pVal = pInput ? pInput.value : '';
+      const qVal = qInput ? qInput.value : '';
+      try {
+        const compiled = compileField(pVal, qVal, getPresetParams());
+        if (!compiled) return false;
+        field = compiled;
+        if (typeof currentField !== 'undefined') currentField = compiled;
+        lastCompiledEquations = { p: pVal, q: qVal };
+        if (errorMsg) errorMsg.textContent = '';
+        return true;
+      } catch (err) {
+        if (errorMsg) {
+          errorMsg.style.color = '#f87171';
+          errorMsg.textContent = formatFieldError(err);
+        }
+        return false;
+      }
     }
     function getPresetParams() {
       const box = document.getElementById('presetParams');
@@ -620,6 +640,18 @@
       const cur = document.documentElement.getAttribute('data-theme') || 'light';
       applyTheme(cur === 'dark' ? 'light' : 'dark');
     });
+    const EXTRA_PRESET_IDS = ['center', 'hopf', 'saddle_node', 'poly_infinity'];
+    if (presetSelect && typeof presets === 'object' && presets) {
+      const existing = new Set(Array.from(presetSelect.options).map((o) => o.value));
+      for (const id of EXTRA_PRESET_IDS) {
+        if (presets[id] && !existing.has(id)) {
+          const opt = document.createElement('option');
+          opt.value = id;
+          opt.textContent = pickLocale(presets[id].label, langSelect?.value || 'ca') || id;
+          presetSelect.appendChild(opt);
+        }
+      }
+    }
     const initItem = presets && presetSelect ? presets[presetSelect.value] : null;
     if (initItem) {
       if (pInput && typeof initItem.p === 'string') pInput.value = initItem.p;
@@ -679,9 +711,14 @@
           }
           if (best) {
             const fmt = (v) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(3) : '—');
-            singTooltip.innerHTML = `<strong>${best.type || 'Equilíbrio'}</strong> (${best.stability || '—'})<br>x=${fmt(best.x)}, y=${fmt(best.y)} · tr=${fmt(best.trace)} · det=${fmt(best.det)} · Δ=${fmt(best.disc)}`;
-            singTooltip.style.left = `${ev.clientX + 14}px`;
-            singTooltip.style.top = `${ev.clientY + 14}px`;
+            singTooltip.innerHTML = `<strong>${best.type || 'Equilíbrio'}</strong> (${best.stability || '—'})<br>x=${fmt(best.x)}, y=${fmt(best.y)} · tr=${fmt((best.tr ?? best.trace))} · det=${fmt(best.det)} · Δ=${fmt(best.disc)}`;
+            const tipRect = singTooltip.getBoundingClientRect();
+            let left = ev.clientX + 14;
+            let top = ev.clientY + 14;
+            if (left + tipRect.width > window.innerWidth - 8) left = Math.max(8, ev.clientX - tipRect.width - 14);
+            if (top + tipRect.height > window.innerHeight - 8) top = Math.max(8, ev.clientY - tipRect.height - 14);
+            singTooltip.style.left = `${left}px`;
+            singTooltip.style.top = `${top}px`;
             singTooltip.style.display = 'block';
           } else {
             singTooltip.style.display = 'none';
@@ -780,8 +817,18 @@
     }
     document.getElementById('exportPngBtn')?.addEventListener('click', () => {
       if (!canvas || typeof canvas.toDataURL !== 'function') return;
+      const temp = document.createElement('canvas');
+      temp.width = canvas.width;
+      temp.height = canvas.height;
+      const tctx = temp.getContext('2d');
+      if (tctx) {
+        const isDark = document.body.classList.contains('dark') || document.documentElement.getAttribute('data-theme') === 'dark';
+        tctx.fillStyle = isDark ? '#0b1120' : '#ffffff';
+        tctx.fillRect(0, 0, temp.width, temp.height);
+        tctx.drawImage(canvas, 0, 0);
+      }
       const a = document.createElement('a');
-      a.href = canvas.toDataURL('image/png');
+      a.href = (tctx ? temp : canvas).toDataURL('image/png');
       a.download = `retrat-${slugPreset()}.png`;
       document.body.appendChild(a);
       a.click();
@@ -795,7 +842,7 @@
         version: '1.0',
         exportedAt: new Date().toISOString(),
         preset: presetSelect ? presetSelect.value : 'custom',
-        equations: { p: pInput ? pInput.value : '', q: qInput ? qInput.value : '' },
+        equations: (lastCompiledEquations && (lastCompiledEquations.p || lastCompiledEquations.q)) ? lastCompiledEquations : { p: pInput ? pInput.value : '', q: qInput ? qInput.value : '' },
         params,
         view: {
           zoom: typeof viewZoom !== 'undefined' ? viewZoom : 1,
@@ -815,7 +862,7 @@
       for (const s of (payload.singularities || [])) {
         rows.push([
           s.x ?? '', s.y ?? '', s.type ?? '', s.stability ?? '',
-          s.trace ?? '', s.det ?? '', s.disc ?? ''
+          (s.tr ?? s.trace) ?? '', s.det ?? '', s.disc ?? ''
         ].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','));
       }
       triggerDownload(`retrat-${slugPreset()}-singularities.csv`, 'text/csv;charset=utf-8', rows.join('\n'));
