@@ -948,7 +948,7 @@
     <div id="introAnimStage" class="retrat-intro-stage">
       <h2 data-intro="anim-title" style="margin:0;letter-spacing:.12em;">RETRAT</h2>
       <p data-intro="anim-sub" style="margin:6px 0 0;color:#cbd5e1;">Compactificação de Poincaré para campos polinomiais planos</p>
-      <canvas id="introCanvas"></canvas>
+      <video id="introVideo" src="assets/retrat_intro-v2.mp4" autoplay muted playsinline preload="auto"></video>
       <div class="retrat-intro-actions">
         <button id="introSkipBtn" class="retrat-intro-btn secondary" type="button">Pular</button>
       </div>
@@ -972,7 +972,7 @@
     window.addEventListener('DOMContentLoaded', function () {
       const intro = window.RetratIntro?.initRetratIntro({
         fadeMs: 650,
-        animDurationMs: 4200,
+        fallbackMs: 15000,
         getLang: () => document.getElementById('langSelect')?.value || 'pt-br'
       });
       document.getElementById('langSelect')?.addEventListener('change', () => intro?.applyLang());
