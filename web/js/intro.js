@@ -50,6 +50,21 @@
     }
   };
 
+  function detectBrowserLang() {
+    const candidates = Array.isArray(navigator.languages) && navigator.languages.length
+      ? navigator.languages
+      : [navigator.language || ''];
+    for (const raw of candidates) {
+      const tag = String(raw || '').toLowerCase();
+      if (!tag) continue;
+      if (tag === 'pt-br' || tag.startsWith('pt')) return 'pt-br';
+      if (tag === 'ca' || tag.startsWith('ca-')) return 'ca';
+      if (tag === 'es' || tag.startsWith('es-')) return 'es';
+      if (tag === 'en' || tag.startsWith('en-')) return 'en';
+    }
+    return 'pt-br';
+  }
+
   function getStrings(lang) {
     return I18N[lang] || I18N['pt-br'];
   }
@@ -77,7 +92,8 @@
 
     function syncSoundLabel() {
       if (!btnSound || !video) return;
-      const lang = typeof options.getLang === 'function' ? options.getLang() : 'pt-br';
+      const explicitLang = typeof options.getLang === 'function' ? options.getLang() : '';
+      const lang = explicitLang || detectBrowserLang();
       const s = getStrings(lang);
       btnSound.textContent = video.muted ? s.soundOn : s.soundOff;
       btnSound.setAttribute('aria-pressed', String(!video.muted));
