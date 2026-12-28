@@ -50,26 +50,60 @@
       if (!field) return;
       const isRaw = mode === 'raw';
       let x = x0, y = y0;
-      const h = dir * stepSize;
+      const baseH = dir * (Number.isFinite(stepSize) && stepSize > 0 ? stepSize : 0.02);
       ctx.strokeStyle = color;
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       let started = false;
+      let prevPx = null, prevPy = null;
+      const maxJumpPx = Math.max(canvas.width, canvas.height) * 0.35;
+
       for (let i = 0; i < 900; i++) {
+        if (!Number.isFinite(x) || !Number.isFinite(y)) break;
         let px, py;
-        if (isRaw) {if (Math.hypot(x, y) > 25) break;
+        if (isRaw) {
+          if (Math.hypot(x, y) > 25) break;
           ({ px, py } = toRawCanvas(x, y));
         } else {
           const { X, Y } = toPoincare(x, y);
-          if (Math.hypot(X, Y) > 0.992) break;
+          if (!Number.isFinite(X) || !Number.isFinite(Y) || Math.hypot(X, Y) > 0.992) break;
           ({ px, py } = toCanvas(X, Y));
         }
-        if (!started) { ctx.moveTo(px, py); started = true; }
-        else ctx.lineTo(px, py);
-        const nxt = rk4Step(field, x, y, h, mode);
-        if (!Number.isFinite(nxt.x) || !Number.isFinite(nxt.y)) break;
-        if (Math.hypot(nxt.x, nxt.y) > 1e4) break;
-        x = nxt.x; y = nxt.y;
+        if (!Number.isFinite(px) || !Number.isFinite(py)) break;
+
+        if (!started) {
+          ctx.moveTo(px, py);
+          started = true;
+        } else if (prevPx !== null && Math.hypot(px - prevPx, py - prevPy) > maxJumpPx) {
+          ctx.moveTo(px, py);
+        } else {
+          ctx.lineTo(px, py);
+        }
+        prevPx = px; prevPy = py;
+
+        let h = baseH;
+        let subSteps = 1;
+        if (!isRaw) {
+          const r2 = x * x + y * y;
+          const factor = 1 + r2;
+          const eff = Math.abs(baseH) * factor;
+          if (eff > 0.08) {
+            subSteps = Math.min(16, Math.ceil(eff / 0.08));
+            h = baseH / subSteps;
+          }
+        }
+
+        let exploded = false;
+        for (let s = 0; s < subSteps; s++) {
+          const nxt = rk4Step(field, x, y, h, mode);
+          if (!Number.isFinite(nxt.x) || !Number.isFinite(nxt.y) || Math.hypot(nxt.x, nxt.y) > 1e4) {
+            exploded = true;
+            break;
+          }
+          x = nxt.x;
+          y = nxt.y;
+        }
+        if (exploded) break;
       }
       ctx.stroke();
     }
