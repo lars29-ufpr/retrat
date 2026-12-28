@@ -1,15 +1,150 @@
 (function () {
-  function compileField(dxExpr, dyExpr, params = {}) {
-    const names = Object.keys(params || {});
-    const values = names.map((k) => Number(params[k]));
-    const fnX = new Function('x', 'y', ...names, `return (${dxExpr});`);
-    const fnY = new Function('x', 'y', ...names, `return (${dyExpr});`);
-    const test = fnX(0.1, -0.2, ...values);
-    const testY = fnY(0.1, -0.2, ...values);
-    if (!Number.isFinite(test) || !Number.isFinite(testY)) {
-      throw new Error('Expressao invalida ou nao numerica.');
+  const ALLOWED_MATH_FUNCS = {
+    sin: Math.sin,
+    cos: Math.cos,
+    tan: Math.tan,
+    asin: Math.asin,
+    acos: Math.acos,
+    atan: Math.atan,
+    atan2: Math.atan2,
+    sinh: Math.sinh,
+    cosh: Math.cosh,
+    tanh: Math.tanh,
+    asinh: Math.asinh,
+    acosh: Math.acosh,
+    atanh: Math.atanh,
+    exp: Math.exp,
+    log: (v) => Math.log(v),
+    log10: Math.log10,
+    log2: Math.log2,
+    sqrt: Math.sqrt,
+    cbrt: Math.cbrt,
+    abs: Math.abs,
+    floor: Math.floor,
+    ceil: Math.ceil,
+    round: Math.round,
+    sign: Math.sign,
+    min: Math.min,
+    max: Math.max,
+    pow: Math.pow
+  };
+
+  function stripStringsAndComments(expr) {
+    return String(expr || '')
+      .replace(/\/\*[\s\S]*?\*\//g, ' ')
+      .replace(/\/\/[^\n]*/g, ' ')
+      .replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g, ' ');
+  }
+
+  function rewriteCaretPower(expr) {
+    let out = '';
+    let i = 0;
+    const n = expr.length;
+    function readAtomBackward(s, endIdx) {
+      let idx = endIdx;
+      while (idx >= 0 && /\s/.test(s[idx])) idx--;
+      if (idx < 0) return null;
+      if (s[idx] === ')') {
+        let depth = 0, start = idx;
+        while (start >= 0) {
+          if (s[start] === ')') depth++;
+          else if (s[start] === '(' && --depth === 0) break;
+          start--;
+        }
+        if (depth !== 0) return null;
+        let fnStart = start - 1;
+        while (fnStart >= 0 && /[A-Za-z0-9_$]/.test(s[fnStart])) fnStart--;
+        fnStart++;
+        let uIdx = fnStart - 1;
+        while (uIdx >= 0 && /\s/.test(s[uIdx])) uIdx--;
+        if (uIdx >= 0 && (s[uIdx] === '-' || s[uIdx] === '+' || s[uIdx] === '!')) {
+          let prev = uIdx - 1;
+          while (prev >= 0 && /\s/.test(s[prev])) prev--;
+          if (prev < 0 || /[(+\-*/^,?:=!<>&|]/.test(s[prev])) {
+            return { start: uIdx, end: idx + 1, text: s.slice(uIdx, idx + 1), hasUnary: true };
+          }
+        }
+        return { start: fnStart, end: idx + 1, text: s.slice(fnStart, idx + 1), hasUnary: false };
+      }
+      if (/[A-Za-z0-9_$.]/.test(s[idx])) {
+        let start = idx;
+        while (start >= 0 && /[A-Za-z0-9_$.]/.test(s[start])) start--;
+        start++;
+        let uIdx = start - 1;
+        while (uIdx >= 0 && /\s/.test(s[uIdx])) uIdx--;
+        if (uIdx >= 0 && (s[uIdx] === '-' || s[uIdx] === '+' || s[uIdx] === '!')) {
+          let prev = uIdx - 1;
+          while (prev >= 0 && /\s/.test(s[prev])) prev--;
+          if (prev < 0 || /[(+\-*/^,?:=!<>&|]/.test(s[prev])) {
+            return { start: uIdx, end: idx + 1, text: s.slice(uIdx, idx + 1), hasUnary: true };
+          }
+        }
+        return { start, end: idx + 1, text: s.slice(start, idx + 1), hasUnary: false };
+      }
+      return null;
     }
-    return (x, y) => ({ dx: fnX(x, y, ...values), dy: fnY(x, y, ...values) });
+    while (i < n) {
+      if (expr[i] === '^') {
+        const atom = readAtomBackward(out, out.length - 1);
+        out = atom ? out.slice(0, atom.start) + `${atom.hasUnary ? `(${atom.text})` : atom.text}**` : out + '**';
+        i += 1;
+      } else {
+        out += expr[i++];
+      }
+    }
+    return out;
+  }
+
+  function validateAndNormalizeExpr(rawExpr, paramNames) {
+    const raw = String(rawExpr ?? '').trim();
+    if (!raw) return '0';
+    const clean = stripStringsAndComments(raw);
+    const allowed = new Set(['x', 'y', 'PI', 'E', ...paramNames, ...Object.keys(ALLOWED_MATH_FUNCS)]);
+    const tokens = clean.match(/\b[A-Za-z_][A-Za-z0-9_]*\b/g) || [];
+    for (const tok of tokens) {
+      if (tok === 't' && !paramNames.includes('t')) {
+        const err = new Error('Sistema nao autonomo: variavel t nao suportada no disco de Poincare.');
+        err.code = 'NON_AUTONOMOUS_T';
+        throw err;
+      }
+      if (!allowed.has(tok)) {
+        throw new Error(`Identificador nao permitido na expressao: ${tok}`);
+      }
+    }
+    let expr = rewriteCaretPower(raw);
+    expr = expr.replace(/\bPI\b/gi, 'Math.PI').replace(/\bE\b/g, 'Math.E');
+    return expr;
+  }
+
+  function compileField(dxExpr, dyExpr, params = {}) {
+    const rawEntries = Object.entries(params || {});
+    const paramNames = [];
+    const paramValues = [];
+    for (const [k, v] of rawEntries) {
+      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(k) || k === 'x' || k === 'y' || k === 't' || k in ALLOWED_MATH_FUNCS) {
+        throw new Error(`Nome de parametro invalido: ${k}`);
+      }
+      paramNames.push(k);
+      paramValues.push(Number(v));
+    }
+    const bodyX = validateAndNormalizeExpr(dxExpr, paramNames);
+    const bodyY = validateAndNormalizeExpr(dyExpr, paramNames);
+    const fnNames = Object.keys(ALLOWED_MATH_FUNCS);
+    const fnVals = fnNames.map((k) => ALLOWED_MATH_FUNCS[k]);
+    const fnX = new Function('x', 'y', ...paramNames, ...fnNames, `"use strict"; return (${bodyX});`);
+    const fnY = new Function('x', 'y', ...paramNames, ...fnNames, `"use strict"; return (${bodyY});`);
+    const probes = [[0.1, -0.2], [-0.35, 0.25]];
+    for (const [px, py] of probes) {
+      const tx = Number(fnX(px, py, ...paramValues, ...fnVals));
+      const ty = Number(fnY(px, py, ...paramValues, ...fnVals));
+      if (!Number.isFinite(tx) || !Number.isFinite(ty)) {
+        throw new Error('Expressao invalida ou nao numerica.');
+      }
+    }
+    return (x, y) => ({
+      dx: Number(fnX(x, y, ...paramValues, ...fnVals)),
+      dy: Number(fnY(x, y, ...paramValues, ...fnVals))
+    });
   }
 
   function toPoincare(x, y) {

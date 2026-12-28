@@ -221,6 +221,149 @@ if (typeof window !== "undefined" && window.RetratPresets && window.RetratPreset
         "zh-Hans": "原点处具有半初等二重鞍结点 sn(2) 的二次系统（dot x = g x^2 + 2h xy + k y^2, dot y = y + l x^2 + 2m xy + n y^2），在庞加莱边界处呈现退化行为。"
       },
       ref: "Artés, Rezende & Oliveira (2014), Int. J. Bifurcation and Chaos"
+    },
+    center: {
+      id: "center",
+      mode: "compact",
+      params: {},
+      p: "y",
+      q: "-x",
+      label: {
+        ca: "Centre lineal (oscil·lador harmònic)",
+        "pt-br": "Centro linear (oscilador harmônico)",
+        es: "Centro lineal (oscilador armónico)",
+        en: "Linear center (harmonic oscillator)",
+        fr: "Centre linéaire (oscillateur harmonique)",
+        de: "Lineares Zentrum (harmonischer Oszillator)",
+        it: "Centro lineare (oscillatore armonico)",
+        ru: "Линейный центр (гармонический осциллятор)",
+        bg: "Линеен център (хармоничен осцилатор)",
+        uk: "Лінійний центр (гармонійний осцилятор)",
+        ja: "線形中心（調和振動子）",
+        "zh-Hans": "线性中心（谐振子）"
+      },
+      guide: {
+        ca: "Equilibri conservatiu amb traç zero i determinant positiu; al disc de Poincaré les òrbites finites són cercles concèntrics i l’infinit és invariant.",
+        "pt-br": "Equilíbrio conservativo com traço nulo e determinante positivo; no disco de Poincaré as órbitas finitas são concêntricas e o infinito é invariante.",
+        es: "Equilibrio conservativo con traza nula y determinante positivo; en el disco de Poincaré las órbitas finitas son concéntricas y el infinito es invariante.",
+        en: "Conservative equilibrium with zero trace and positive determinant; on the Poincaré disk finite orbits are closed loops and infinity is invariant.",
+        fr: "Équilibre conservatif à trace nulle et déterminant positif ; sur le disque de Poincaré les orbites finies sont fermées et l’infini est invariant.",
+        de: "Konservatives Gleichgewicht mit Spur null und positiver Determinante; auf der Poincaré-Scheibe sind endliche Orbits geschlossen und Unendlich ist invariant.",
+        it: "Equilibrio conservativo con traccia nulla e determinante positivo; sul disco di Poincaré le orbite finite sono chiuse e l’infinito è invariant.",
+        ru: "Консервативное равновесие с нулевым следом и положительным определителем; на диске Пуанкаре конечные орбиты замкнуты, а бесконечность инвариантна.",
+        bg: "Консервативно равновесие с нулева следа и положителен детерминант; върху диска на Поанкаре крайните орбити са затворени и безкрайността е инвариантна.",
+        uk: "Консервативна рівновага з нульовим слідом і додатним визначником; на диску Пуанкаре скінченні орбіти замкнені, а нескінченність інваріантна.",
+        ja: "トレース0・行列式正の保存系平衡点。ポアンカレ円板上で有限軌道は閉曲線となり、無限遠は不変です。",
+        "zh-Hans": "迹为零、行列式为正的保守平衡点；在庞加莱圆盘上有限轨道为闭曲线，无穷远边界不变。"
+      },
+      ref: "Perko (2001), Differential Equations and Dynamical Systems"
+    },
+    hopf: {
+      id: "hopf",
+      mode: "compact",
+      params: { mu: { min: -1, max: 1, step: 0.05, value: 0.3 } },
+      p: "mu*x - y - x*(x^2 + y^2)",
+      q: "x + mu*y - y*(x^2 + y^2)",
+      label: {
+        ca: "Bifurcació de Hopf (forma normal)",
+        "pt-br": "Bifurcação de Hopf (forma normal)",
+        es: "Bifurcación de Hopf (forma normal)",
+        en: "Hopf bifurcation (normal form)",
+        fr: "Bifurcation de Hopf (forme normale)",
+        de: "Hopf-Bifurkation (Normalform)",
+        it: "Biforcazione di Hopf (forma normale)",
+        ru: "Бифуркация Хопфа (нормальная форма)",
+        bg: "Бифуркация на Хопф (нормална форма)",
+        uk: "Біфуркація Гопфа (нормальна форма)",
+        ja: "ホップ分岐（標準形）",
+        "zh-Hans": "霍普夫分岔（规范形）"
+      },
+      guide: {
+        ca: "Forma normal cúbica: per mu <= 0 l’origen concentra l’estabilitat; per mu > 0 neix un cicle límit estable de radi sqrt(mu).",
+        "pt-br": "Forma normal cúbica: para mu <= 0 a origem concentra a estabilidade; para mu > 0 surge um ciclo limite estável de raio sqrt(mu).",
+        es: "Forma normal cúbica: para mu <= 0 el origen concentra la estabilidad; para mu > 0 surge un ciclo límite estable de radio sqrt(mu).",
+        en: "Cubic normal form: for mu <= 0 the origin is attracting; for mu > 0 a stable limit cycle of radius sqrt(mu) bifurcates.",
+        fr: "Forme normale cubique : pour mu <= 0 l’origine est attractive ; pour mu > 0 apparaît un cycle limite stable de rayon sqrt(mu).",
+        de: "Kubische Normalform: für mu <= 0 ist der Ursprung anziehend; für mu > 0 entsteht ein stabiler Grenzzyklus vom Radius sqrt(mu).",
+        it: "Forma normale cubica: per mu <= 0 l’origine è attrattiva; per mu > 0 nasce un ciclo limite stabile di raggio sqrt(mu).",
+        ru: "Кубическая нормальная форма: при mu <= 0 начало координат устойчиво; при mu > 0 рождается устойчивый предельный цикл радиуса sqrt(mu).",
+        bg: "Кубична нормална форма: при mu <= 0 началото е устойчиво; при mu > 0 се ражда устойчив граничен цикъл с радиус sqrt(mu).",
+        uk: "Кубічна нормальна форма: при mu <= 0 початок координат стійкий; при mu > 0 народжується стійкий граничний цикл радіуса sqrt(mu).",
+        ja: "3次標準形：mu <= 0 では原点が安定、mu > 0 では半径 sqrt(mu) の安定リミットサイクルが分岐します。",
+        "zh-Hans": "三次规范形：当 mu <= 0 时原点稳定；当 mu > 0 时分岔出半径为 sqrt(mu) 的稳定极限环。"
+      },
+      ref: "Kuznetsov (2004), Elements of Applied Bifurcation Theory"
+    },
+    saddle_node: {
+      id: "saddle_node",
+      mode: "compact",
+      params: { mu: { min: -1, max: 1, step: 0.05, value: 0.25 } },
+      p: "mu - x^2",
+      q: "-y",
+      label: {
+        ca: "Sella-node canònic",
+        "pt-br": "Sela-nó canônico",
+        es: "Silla-nodo canónico",
+        en: "Canonical saddle-node",
+        fr: "Col-nœud canonique",
+        de: "Kanonischer Sattelknoten",
+        it: "Sella-nodo canonico",
+        ru: "Канонический седло-узел",
+        bg: "Каноничен седло-възел",
+        uk: "Канонічний сідло-вузол",
+        ja: "標準サドルノード",
+        "zh-Hans": "正则鞍结点"
+      },
+      guide: {
+        ca: "Per mu > 0 hi ha dos equilibris sobre l’eix x que col·lideixen en mu = 0 i desapareixen per mu < 0.",
+        "pt-br": "Para mu > 0 há dois equilíbrios no eixo x que colidem em mu = 0 e desaparecem para mu < 0.",
+        es: "Para mu > 0 hay dos equilibrios en el eje x que colisionan en mu = 0 y desaparecen para mu < 0.",
+        en: "For mu > 0 two equilibria on the x-axis collide at mu = 0 and vanish for mu < 0.",
+        fr: "Pour mu > 0 deux équilibres sur l’axe des x entrent en collision en mu = 0 et disparaissent pour mu < 0.",
+        de: "Für mu > 0 kollidieren zwei Gleichgewichte auf der x-Achse bei mu = 0 und verschwinden für mu < 0.",
+        it: "Per mu > 0 due equilibri sull’asse x collidono a mu = 0 e scompaiono per mu < 0.",
+        ru: "При mu > 0 два равновесия на оси x сталкиваются при mu = 0 и исчезают при mu < 0.",
+        bg: "При mu > 0 две равновесия върху оста x се сблъскват при mu = 0 и изчезват при mu < 0.",
+        uk: "За mu > 0 дві рівноваги на осі x стикаються при mu = 0 і зникають за mu < 0.",
+        ja: "mu > 0 では x 軸上に2つの平衡点があり、mu = 0 で衝突して mu < 0 で消滅します。",
+        "zh-Hans": "当 mu > 0 时 x 轴上有两个平衡点，在 mu = 0 处碰撞并在 mu < 0 时消失。"
+      },
+      ref: "Strogatz (2015), Nonlinear Dynamics and Chaos"
+    },
+    poly_infinity: {
+      id: "poly_infinity",
+      mode: "compact",
+      params: { a: { min: -2, max: 2, step: 0.1, value: 1.0 } },
+      p: "x^2 - y^2 - a*x",
+      q: "2*x*y - a*y",
+      label: {
+        ca: "Quadràtic amb múltiples equilibris a l’infinit",
+        "pt-br": "Quadrático com múltiplos equilíbrios no infinito",
+        es: "Cuadrático con múltiples equilibrios en el infinito",
+        en: "Quadratic with multiple equilibria at infinity",
+        fr: "Quadratique à équilibres multiples à l’infini",
+        de: "Quadratisch mit mehreren Gleichgewichten im Unendlichen",
+        it: "Quadratico con equilibri multipli all’infinito",
+        ru: "Квадратичная система с равновесиями на бесконечности",
+        bg: "Квадратична система с равновесия в безкрайността",
+        uk: "Квадратична система з рівновагами на нескінченності",
+        ja: "無限遠に多重平衡点を持つ2次系",
+        "zh-Hans": "无穷远处有多重平衡点的二次系统"
+      },
+      guide: {
+        ca: "Camp quadràtic complexificat que posa a prova la detecció de singularitats finites i a la frontera del disc de Poincaré.",
+        "pt-br": "Campo quadrático que estressa a detecção de singularidades finitas e na fronteira do disco de Poincaré.",
+        es: "Campo cuadrático que estresa la detección de singularidades finitas y en el borde de Poincaré.",
+        en: "Quadratic field stressing finite and Poincaré-boundary singularity detection and tooltips.",
+        fr: "Champ quadratique sollicitant la détection des singularités finies et au bord de Poincaré.",
+        de: "Quadratisches Feld zur Prüfung endlicher Singularitäten und des Poincaré-Rands.",
+        it: "Campo quadratico che sollecita singolarità finite e bordo di Poincaré.",
+        ru: "Квадратичное поле для проверки конечных особенностей и границы диска Пуанкаре.",
+        bg: "Квадратично поле за проверка на крайни особености и границата на Поанкаре.",
+        uk: "Квадратичне поле для перевірки скінченних особливостей і межі диска Пуанкаре.",
+        ja: "有限およびポアンカレ境界の特異点検出とツールチップを検証する2次ベクトル場です。",
+        "zh-Hans": "用于检验有限奇点与庞加莱边界奇点检测及提示框的二次向量场。"
+      },
+      ref: "Dumortier, Llibre & Artés (2006), Qualitative Theory of Planar Differential Systems"
     }
-  });
-}
+  });}

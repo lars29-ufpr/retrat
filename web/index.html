@@ -48,6 +48,21 @@
       font-size: 0.9rem;
       outline: none;
     }
+    #singTooltip {
+      position: fixed;
+      pointer-events: none;
+      display: none;
+      z-index: 40;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.4;
+      background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+    }
     #errorMsg {
       color: #f87171;
       font-size: 0.85rem;
@@ -189,9 +204,13 @@
     <button id="drawBtn" class="primary" type="button" data-i18n="draw">Dibuixar</button>
     <button id="guideBtn" type="button" data-i18n="guide">Guia</button>
     <button id="themeBtn" type="button">Escuro</button>
+    <button id="exportPngBtn" type="button">PNG</button>
+    <button id="exportJsonBtn" type="button">JSON</button>
+    <button id="exportCsvBtn" type="button">CSV</button>
     <div id="presetParams" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;"></div>
   </div>
   <div id="errorMsg"></div>
+  <div id="singTooltip" role="status" aria-live="polite"></div>
 
   <aside id="guidePanel" style="display:none;margin:10px 0;padding:12px 14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;color:#0f172a;">
     <strong id="guideTitle"></strong>
@@ -223,6 +242,29 @@
     const drawBtn = document.getElementById('drawBtn');
     const clearBtn = document.getElementById('clearBtn');
     const errorMsg = document.getElementById('errorMsg');
+    const singTooltip = document.getElementById('singTooltip');
+    function formatFieldError(err) {
+      if (err && err.code === 'NON_AUTONOMOUS_T') {
+        const lang = (typeof currentLang === 'string' ? currentLang : 'pt-br').toLowerCase();
+        const map = {
+          'pt-br': 'Sistema não autônomo: variável t não é suportada no disco de Poincaré.',
+          en: 'Non-autonomous system: variable t is not supported on the Poincaré disk.',
+          es: 'Sistema no autónomo: la variable t no está soportada en el disco de Poincaré.',
+          ca: 'Sistema no autònom: la variable t no és compatible amb el disc de Poincaré.',
+          fr: 'Système non autonome : la variable t n’est pas prise en charge sur le disque de Poincaré.',
+          de: 'Nicht-autonomes System: Variable t wird auf der Poincaré-Scheibe nicht unterstützt.',
+          it: 'Sistema non autonomo: la variabile t non è supportata sul disco di Poincaré.',
+          ru: 'Неавтономная система: переменная t не поддерживается на диске Пуанкаре.',
+          bg: 'Неавтономна система: променливата t не се поддържа върху диска на Поанкаре.',
+          uk: 'Неавтономна система: змінна t не підтримується на диску Пуанкаре.',
+          ja: '非自律系：ポアンカレ円板では変数 t はサポートされていません。',
+          'zh-hans': '非自治系统：庞加莱圆盘不支持变量 t。'
+        };
+        return map[lang] || map['pt-br'];
+      }
+      return String((err && err.message) || err || '');
+    }
+
 
     const cx = canvas.width / 2;
     const cy = canvas.height / 2;
@@ -498,7 +540,7 @@
               const compiled = compileField(pInput?.value, qInput?.value, getPresetParams());
               if (compiled) { field = compiled; if (typeof currentField !== 'undefined') currentField = compiled; if (errorMsg) errorMsg.textContent = ''; }
             } catch (err) {
-              if (errorMsg) errorMsg.textContent = String(err && err.message || err);
+              if (errorMsg) errorMsg.textContent = formatFieldError(err);
             }
           }
           if (!rafId && typeof render === 'function') {
@@ -552,7 +594,7 @@
           const compiled = compileField(pInput?.value, qInput?.value, getPresetParams());
           if (compiled) { field = compiled; if (errorMsg) errorMsg.textContent = ''; }
         } catch (err) {
-          if (errorMsg) errorMsg.textContent = String(err && err.message || err);
+          if (errorMsg) errorMsg.textContent = formatFieldError(err);
         }
       }
       if (typeof render === 'function') render();
@@ -614,6 +656,41 @@
     });
 
     window.addEventListener('mousemove', (ev) => {
+      if (singTooltip && canvas && typeof getSingularities === 'function') {
+        const rect = canvas.getBoundingClientRect();
+        const inside = ev.clientX >= rect.left && ev.clientX <= rect.right && ev.clientY >= rect.top && ev.clientY <= rect.bottom;
+        if (inside && rect.width > 0 && rect.height > 0) {
+          const sx = (ev.clientX - rect.left) * (canvas.width / rect.width);
+          const sy = (ev.clientY - rect.top) * (canvas.height / rect.height);
+          const zoom = typeof viewZoom !== 'undefined' ? viewZoom : 1;
+          const panX = typeof viewPanX !== 'undefined' ? viewPanX : 0;
+          const panY = typeof viewPanY !== 'undefined' ? viewPanY : 0;
+          const ux = (sx - (canvas.width / 2 + panX)) / zoom + canvas.width / 2;
+          const uy = (sy - (canvas.height / 2 + panY)) / zoom + canvas.height / 2;
+          const scale = Math.min(canvas.width, canvas.height) / 10;
+          const mx = (ux - canvas.width / 2) / scale;
+          const my = (canvas.height / 2 - uy) / scale;
+          const sings = getSingularities() || [];
+          let best = null, bestDist = 0.35;
+          for (const s of sings) {
+            if (typeof s.x !== 'number' || typeof s.y !== 'number') continue;
+            const d = Math.hypot(s.x - mx, s.y - my);
+            if (d < bestDist) { bestDist = d; best = s; }
+          }
+          if (best) {
+            const fmt = (v) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(3) : '—');
+            singTooltip.innerHTML = `<strong>${best.type || 'Equilíbrio'}</strong> (${best.stability || '—'})<br>x=${fmt(best.x)}, y=${fmt(best.y)} · tr=${fmt(best.trace)} · det=${fmt(best.det)} · Δ=${fmt(best.disc)}`;
+            singTooltip.style.left = `${ev.clientX + 14}px`;
+            singTooltip.style.top = `${ev.clientY + 14}px`;
+            singTooltip.style.display = 'block';
+          } else {
+            singTooltip.style.display = 'none';
+          }
+        } else {
+          singTooltip.style.display = 'none';
+        }
+      }
+
       if (!isPanning) return;
       const dx = ev.clientX - panStartX;
       const dy = ev.clientY - panStartY;
@@ -685,6 +762,64 @@
 
     try { compileField(pInput?.value, qInput?.value, getPresetParams()); } catch (_) {}
     render();
+
+    function slugPreset() {
+      const val = (presetSelect && presetSelect.value) || 'custom';
+      return String(val).replace(/[^a-z0-9_-]+/gi, '_').toLowerCase();
+    }
+    function triggerDownload(filename, mime, content) {
+      const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    document.getElementById('exportPngBtn')?.addEventListener('click', () => {
+      if (!canvas || typeof canvas.toDataURL !== 'function') return;
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `retrat-${slugPreset()}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+    function buildExportPayload() {
+      const params = typeof getPresetParams === 'function' ? getPresetParams() : {};
+      const sings = typeof getSingularities === 'function' ? getSingularities() : [];
+      return {
+        app: 'Retrat',
+        version: '1.0',
+        exportedAt: new Date().toISOString(),
+        preset: presetSelect ? presetSelect.value : 'custom',
+        equations: { p: pInput ? pInput.value : '', q: qInput ? qInput.value : '' },
+        params,
+        view: {
+          zoom: typeof viewZoom !== 'undefined' ? viewZoom : 1,
+          panX: typeof viewPanX !== 'undefined' ? viewPanX : 0,
+          panY: typeof viewPanY !== 'undefined' ? viewPanY : 0
+        },
+        singularities: sings
+      };
+    }
+    document.getElementById('exportJsonBtn')?.addEventListener('click', () => {
+      const payload = buildExportPayload();
+      triggerDownload(`retrat-${slugPreset()}.json`, 'application/json;charset=utf-8', JSON.stringify(payload, null, 2));
+    });
+    document.getElementById('exportCsvBtn')?.addEventListener('click', () => {
+      const payload = buildExportPayload();
+      const rows = [['x', 'y', 'type', 'stability', 'trace', 'det', 'disc']];
+      for (const s of (payload.singularities || [])) {
+        rows.push([
+          s.x ?? '', s.y ?? '', s.type ?? '', s.stability ?? '',
+          s.trace ?? '', s.det ?? '', s.disc ?? ''
+        ].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','));
+      }
+      triggerDownload(`retrat-${slugPreset()}-singularities.csv`, 'text/csv;charset=utf-8', rows.join('\n'));
+    });
   </script>
 </body>
 </html>
