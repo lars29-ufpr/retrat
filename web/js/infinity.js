@@ -17,6 +17,7 @@
 
       const N = 720;
       const rProbe = 25;
+      const rProbeFar = 100;
       const vals = [];
 
       for (let i = 0; i < N; i++) {
@@ -49,6 +50,17 @@
           const t1 = (-f1.dx * Math.sin(th1) + f1.dy * Math.cos(th1)) / rProbe;
           const t2 = (-f2.dx * Math.sin(th2) + f2.dy * Math.cos(th2)) / rProbe;
           const lamT = (t2 - t1) / (2 * eps);
+          let driftOk = true;
+          try {
+            const fFar = fieldFn(rProbeFar * Math.cos(curr.theta), rProbeFar * Math.sin(curr.theta));
+            if (fFar && Number.isFinite(fFar.dx) && Number.isFinite(fFar.dy)) {
+              const tx0 = -Math.sin(curr.theta), ty0 = Math.cos(curr.theta);
+              const projFar = Math.abs(fFar.dx * tx0 + fFar.dy * ty0) / rProbeFar;
+              const ratio = projFar / Math.max(1e-6, curr.projT);
+              if (ratio > 120) driftOk = false;
+            }
+          } catch (_) {}
+          if (!driftOk) continue;
           const p0 = toCanvas(Math.cos(curr.theta), Math.sin(curr.theta));
           infinityPoints.push({
             theta: curr.theta,
