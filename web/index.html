@@ -424,9 +424,7 @@
         if (typeof syncGuide === 'function') {
           syncGuide();
         }
-        if (typeof infinityCtrl !== 'undefined' && infinityCtrl?.draw) {
-          infinityCtrl.draw();
-        }
+        
       }
     });
     function applyLang() {
@@ -699,17 +697,19 @@
           const panX = typeof viewPanX !== 'undefined' ? viewPanX : 0;
           const panY = typeof viewPanY !== 'undefined' ? viewPanY : 0;
           const ux = (sx - (canvas.width / 2 + panX)) / zoom + canvas.width / 2;
-          const uy = (sy - (canvas.height / 2 + panY)) / zoom + canvas.height / 2;
-          const scale = Math.min(canvas.width, canvas.height) / 10;
-          const mx = (ux - canvas.width / 2) / scale;
-          const my = (canvas.height / 2 - uy) / scale;
-          const sings = getSingularities() || [];
-          let best = null, bestDist = 0.35;
-          for (const s of sings) {
-            if (typeof s.x !== 'number' || typeof s.y !== 'number') continue;
-            const d = Math.hypot(s.x - mx, s.y - my);
-            if (d < bestDist) { bestDist = d; best = s; }
-          }
+            const uy = (sy - (canvas.height / 2 + panY)) / zoom + canvas.height / 2;
+            const isRaw = (modeSelect && modeSelect.value) === 'raw';
+            const scale = Math.min(canvas.width, canvas.height) / 10;
+            const sings = (typeof getSingularities === 'function' ? getSingularities() : []) || [];
+            let best = null, bestDist = 14 / zoom;
+            for (const s of sings) {
+              if (!Number.isFinite(s.x) || !Number.isFinite(s.y)) continue;
+              const pos = isRaw
+                ? { px: canvas.width / 2 + s.x * scale, py: canvas.height / 2 - s.y * scale }
+                : (() => { const p = toPoincare(s.x, s.y); return toCanvas(p.X, p.Y); })();
+              const d = Math.hypot(pos.px - ux, pos.py - uy);
+              if (d < bestDist) { bestDist = d; best = s; }
+            }
           if (best) {
             const fmt = (v) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(3) : '—');
             singTooltip.innerHTML = `<strong>${best.type || 'Equilíbrio'}</strong> (${best.stability || '—'})<br>x=${fmt(best.x)}, y=${fmt(best.y)} · tr=${fmt((best.tr ?? best.trace))} · det=${fmt(best.det)} · Δ=${fmt(best.disc)}`;

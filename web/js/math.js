@@ -46,17 +46,14 @@
         skipWs();
         const ch = s[i];
         if (!ch || ch === ')' || ch === ',') break;
-        const two = s.slice(i, i + 2);
-        let op = null, prec = 0, rightAssoc = false;
-        if (two === '**') { op = '**'; prec = 4; rightAssoc = true; }
-        else if (ch === '^') { op = '^'; prec = 4; rightAssoc = true; }
-        else if (ch === '*' || ch === '/' || ch === '%') { op = ch; prec = 3; }
+        let op = null, prec = 0;
+        if (ch === '*' || ch === '/' || ch === '%') { op = ch; prec = 3; }
         else if (ch === '+' || ch === '-') { op = ch; prec = 2; }
         else break;
         if (prec < minPrec) break;
-        i += op.length;
-        const right = parseExpr(rightAssoc ? prec : prec + 1);
-        left = (op === '^' || op === '**') ? `pow(${left},${right})` : `${left} ${op} ${right}`;
+        i += 1;
+        const right = parseExpr(prec + 1);
+        left = `${left} ${op} ${right}`;
       }
       return left;
     }
@@ -66,7 +63,18 @@
         const op = s[i++];
         return `${op}${parseUnary()}`;
       }
-      return parsePrimary();
+      return parsePower();
+    }
+    function parsePower() {
+      const left = parsePrimary();
+      skipWs();
+      const two = s.slice(i, i + 2);
+      if (two === '**' || s[i] === '^') {
+        i += (two === '**' ? 2 : 1);
+        const right = parseUnary();
+        return `pow(${left},${right})`;
+      }
+      return left;
     }
     function parsePrimary() {
       skipWs();
